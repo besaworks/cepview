@@ -1,5 +1,8 @@
 const $=id=>document.getElementById(id)
 const paths={
+back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',
+expand:'M9 3H3v6m0-6 6 6m6-6h6v6m0-6-6 6M3 15v6h6m-6 0 6-6m6 6h6v-6m0 6-6-6',
+shrink:'M3 9h6V3m0 6L3 3m12 0v6h6m-6 0 6-6M3 15h6v6m0-6-6 6m12 0v-6h6m-6 0 6 6',
 phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 19h2',
 install:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
 link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
@@ -50,6 +53,32 @@ function choose(){
  zoom=0
  render()
 }
+let expanded=false
+function setExpanded(value){
+ expanded=value
+ document.body.classList.toggle('expanded',value)
+ $('shrink').hidden=!value
+ render()
+ stage.scrollTo(0,0)
+ $(value?'shrink':'expand').focus({preventScroll:true})
+}
+$('expand').onclick=()=>{
+ setExpanded(true)
+ // Installed PWAs and iPhones can use the layout without the Fullscreen API.
+ if(document.fullscreenEnabled&&!document.fullscreenElement&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
+  document.documentElement.requestFullscreen().catch(()=>{})
+ }
+}
+function leaveExpanded(){
+ if(!expanded)return
+ setExpanded(false)
+ if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})
+}
+$('shrink').onclick=leaveExpanded
+document.addEventListener('keydown',e=>{if(e.key==='Escape')leaveExpanded()})
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement)leaveExpanded()
+})
 function render(){
  const m=models[device.value],android=browser.value==='Chrome',safari=browser.value==='Safari',se=m.top===20
  const w=rotated?m.h:m.w,h=rotated?m.w:m.h
@@ -57,7 +86,7 @@ function render(){
  // SE bezels surround the 375 × 667 display.
  const bodyWidth=w+(se?(rotated?174:38):0)
  const bodyHeight=h+(se?(rotated?38:174):0)
- const scale=zoom||Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
+ const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):zoom||Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
  const s=Math.max(.1,scale)
  $('badge').className=safari?'safari':''
  phone.className=(android?'android ':'')+(full?'full':'')
@@ -88,8 +117,8 @@ function render(){
  document.querySelector('footer').textContent=`Ekran ${w} × ${h}  ·  Site ${screen.clientWidth} × ${screen.clientHeight} px  ·  %${Math.round(s*100)}`
  phone.dataset.scale=s
  const outer=phone.parentElement
- outer.style.width=Math.max(stage.clientWidth,bodyWidth*s+40)+'px'
- outer.style.height=Math.max(stage.clientHeight,bodyHeight*s+40)+'px'
+ outer.style.width=(expanded?stage.clientWidth:Math.max(stage.clientWidth,bodyWidth*s+40))+'px'
+ outer.style.height=(expanded?stage.clientHeight:Math.max(stage.clientHeight,bodyHeight*s+40))+'px'
  phone.style.left=(outer.clientWidth-bodyWidth*s)/2+'px'
  phone.style.top=(outer.clientHeight-bodyHeight*s)/2+'px'
 }
@@ -107,11 +136,24 @@ for(const button of $('layouts').children){
  }
 }
 new ResizeObserver(()=>{zoom=0;render()}).observe(stage)
+// Frame navigations share session history with the top-level page.
+// A form entry bounds the preview even when the frame is cross-origin.
+let previewId='',atForm=true
+function showPreview(visible){
+ atForm=!visible
+ frame.hidden=atForm
+ $('form').hidden=visible
+ $('host').textContent=visible?new URL(site).host+new URL(site).pathname:'CepView'
+ document.querySelectorAll('[data-action=back]').forEach(b=>b.disabled=atForm)
+ document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)
+}
+window.addEventListener('popstate',event=>{
+ if(previewId)showPreview(event.state?.preview===previewId)
+})
 function home(){
- frame.hidden=true
+ previewId=''
+ showPreview(false)
  frame.removeAttribute('src')
- $('form').hidden=false
- $('host').textContent='CepView'
 }
 $('url').oninput=e=>e.target.setCustomValidity('')
 $('form').onsubmit=e=>{
@@ -121,10 +163,10 @@ $('form').onsubmit=e=>{
   const url=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw)
   if(!url.hostname.includes('.')||url.username||url.password||url.origin===location.origin&&url.pathname===location.pathname)throw Error()
   site=url.href
-  $('host').textContent=url.hostname+url.pathname
-  $('form').hidden=true
-  frame.hidden=false
-  frame.src=site
+  previewId=String(Date.now())
+  history.pushState({preview:previewId},'')
+  showPreview(true)
+  frame.contentWindow.location.replace(site)
  }catch{
   field.setCustomValidity('Geçerli bir adres gir. Örneğin kullanici.github.io/proje/')
   field.reportValidity()
@@ -132,6 +174,8 @@ $('form').onsubmit=e=>{
 }
 document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{
  switch(btn.dataset.action){
+ case 'back':if(!atForm)history.back();return
+ case 'forward':if(previewId)history.forward();return
  case 'home':home();$('url').select();return
  case 'reload':if(!frame.hidden)frame.src=site;return
  case 'external':if(!frame.hidden)window.open(site,'_blank','noopener,noreferrer');else $('url').focus();return

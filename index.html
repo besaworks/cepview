@@ -8,14 +8,17 @@
 <link rel="icon" href="192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>CepView</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <header>
 <strong><img src="192.png" width="36" alt="">CepView</strong>
 <nav>
 <label><i data-i="phone"></i><select id="device" aria-label="Telefon"></select></label>
 <label><span id="badge"></span><select id="browser" aria-label="Tarayıcı"></select></label>
 </nav>
-<button id="help"><i data-i="install"></i> Uygulamayı kur</button>
+<div class="tools">
+<button id="expand"><i data-i="expand"></i>Tam ekran</button>
+<button id="help" aria-label="Uygulamayı kur" title="Uygulamayı kur"><i data-i="install"></i><span>Uygulamayı kur</span></button>
+</div>
 </header>
 <div id="layouts" role="group" aria-label="Adres çubuğu konumu">
 <button data-position="compact">Sıkıştırılmış</button>
@@ -26,7 +29,7 @@
 <section id="stage">
 <div id="phone">
 <div id="status">9:41<b></b><svg width="72" height="16" viewBox="0 0 72 16" fill="currentColor"><path d="M0 14v-4h3v4zm5 0V7h3v7zm5 0V4h3v10zm5 0V1h3v13zM23 5Q32 -3 41 5L32 15Z"/><rect x="47" y="2" width="22" height="12" rx="3" stroke="currentColor" fill="none"/><rect x="49" y="4" width="18" height="8" rx="1"/><path d="M71 6v4" stroke="currentColor"/></svg></div>
-<div id="address"><button data-action="home" title="Ana ekran"><i data-i="home"></i></button><span id="host"></span><button data-action="reload" title="Yenile"><i data-i="reload"></i></button></div>
+<div id="address"><button data-action="back" title="Geri" aria-label="Geri"><i data-i="back"></i></button><button data-action="forward" title="İleri" aria-label="İleri"><i data-i="forward"></i></button><button data-action="home" title="Ana ekran"><i data-i="home"></i></button><span id="host"></span><button data-action="reload" title="Yenile"><i data-i="reload"></i></button></div>
 <div id="screen">
 <form id="form">
 <svg viewBox="0 0 320 170" width="100%" aria-hidden="true">
@@ -46,11 +49,12 @@
 </form>
 <iframe hidden title="Site önizlemesi" sandbox="allow-scripts allow-forms allow-same-origin" referrerpolicy="no-referrer"></iframe>
 </div>
-<div id="bar"><button data-action="home" title="Adresi değiştir"><i data-i="edit"></i></button><button data-action="external" title="Yeni sekmede aç"><i data-i="external"></i></button><button data-action="reload" title="Yenile"><i data-i="reload"></i></button><button data-action="home" title="Ana ekran"><i data-i="home"></i></button></div>
+<div id="bar"><button data-action="back" title="Geri" aria-label="Geri"><i data-i="back"></i></button><button data-action="forward" title="İleri" aria-label="İleri"><i data-i="forward"></i></button><button data-action="home" title="Adresi değiştir"><i data-i="edit"></i></button><button data-action="external" title="Yeni sekmede aç"><i data-i="external"></i></button><button data-action="reload" title="Yenile"><i data-i="reload"></i></button><button data-action="home" title="Ana ekran"><i data-i="home"></i></button></div>
 <div id="gesture"></div>
 </div>
 </section>
 <aside></aside>
+<button id="shrink" hidden aria-label="Tam ekrandan çık" title="Tam ekrandan çık"><i data-i="shrink"></i></button>
 </main>
 <footer></footer>
 <dialog><button id="closeHelp">Kapat</button><h2>CepView</h2>
@@ -59,5 +63,5 @@
 <p>Kurulum için HTTPS kullan. Çevrimdışı yalnızca uygulama arayüzü çalışır.</p>
 <p><b>Site görünmüyor mu?</b><br>Bazı siteler gömülmeyi engeller. Kendi sitende CSP frame-ancestors ve X-Frame-Options ayarlarını kontrol et. HTTPS içinde HTTP engellenebilir.</p>
 <p>Ölçüler yaklaşık CSS piksel değerleridir. Tarayıcı motoru, piksel yoğunluğu ve dokunmatik özellikler kullandığın cihaza bağlıdır. Adres çubuğu ilk girilen adresi gösterir.</p></dialog>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </html>

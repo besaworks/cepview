@@ -3,6 +3,8 @@
 [Uygulamayı aç](https://besaworks.github.io/cepview/)
 
 GitHub Pages adresini gir, telefonu ve tarayıcıyı seç. Döndürme, yakınlaştırma ve tarayıcı çubuklarını gizleme araçlarıyla düzeni incele.
+Üstteki **Tam ekran** düğmesi seçili cihazı ekran oranını koruyarak büyütür. Sağ üstteki küçültme düğmesiyle çıkabilirsin.
+
 
 Safari’yi seçtikten sonra tarayıcı menüsünün altındaki düğmelerden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir. iOS Chrome adres çubuğunu da Üst veya Alt konuma taşıyabilirsin.
 
