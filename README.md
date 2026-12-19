@@ -4,6 +4,8 @@
 
 GitHub Pages adresini gir, telefonu ve tarayıcıyı seç. Döndürme, yakınlaştırma ve tarayıcı çubuklarını gizleme araçlarıyla düzeni incele.
 
+Safari için tarayıcı menüsünden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir.
+
 - iPhone’da Safari → Paylaş → Ana Ekrana Ekle.
 - Android ve Windows’ta Chrome veya Edge menüsünden yükle.
 - Yerelde çalıştırmak için proje klasöründe `python3 -m http.server 8080` çalıştır ve http://localhost:8080 adresini aç.
