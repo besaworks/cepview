@@ -1,0 +1,13 @@
+# CepView
+
+[Uygulamayı aç](https://besaworks.github.io/cepview/)
+
+GitHub Pages adresini gir, telefonu ve tarayıcıyı seç. Döndürme, yakınlaştırma ve tarayıcı çubuklarını gizleme araçlarıyla düzeni incele.
+
+- iPhone’da Safari → Paylaş → Ana Ekrana Ekle.
+- Android ve Windows’ta Chrome veya Edge menüsünden yükle.
+- Yerelde çalıştırmak için proje klasöründe `python3 -m http.server 8080` çalıştır ve http://localhost:8080 adresini aç.
+
+27 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı, CSS safe-area değişkenleri ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
+
+Bağımlılık ve derleme gerekmez. GitHub Pages kaynağı main dalının kök dizinidir. Arayüz dosyaları değiştiğinde sw.js içindeki önbellek sürümünü güncelle.
