@@ -4,7 +4,7 @@
 
 GitHub Pages adresini gir, telefonu ve tarayıcıyı seç. Döndürme, yakınlaştırma ve tarayıcı çubuklarını gizleme araçlarıyla düzeni incele.
 
-Safari için tarayıcı menüsünden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir.
+Safari için tarayıcı menüsünden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir. iOS Chrome adres çubuğunu da Üst veya Alt konuma taşıyabilirsin.
 
 - iPhone’da Safari → Paylaş → Ana Ekrana Ekle.
 - Android ve Windows’ta Chrome veya Edge menüsünden yükle.

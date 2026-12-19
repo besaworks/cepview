@@ -44,7 +44,7 @@ models.forEach((m,i)=>device.add(new Option(m.name,i)))
 let rotated=false,full=false,zoom=0,site='',iosChoice='Safari · Alt'
 function choose(){
  const ios=models[device.value].name.startsWith('iPhone')
- browser.replaceChildren(...(ios?['Safari · Alt','Safari · Sıkıştırılmış','Safari · Üst','iOS Chrome']:['Chrome']).map(v=>new Option(v,v)))
+ browser.replaceChildren(...(ios?['Safari · Alt','Safari · Sıkıştırılmış','Safari · Üst','iOS Chrome · Üst','iOS Chrome · Alt']:['Chrome']).map(v=>new Option(v,v)))
  if(ios)browser.value=iosChoice
  zoom=0
  render()
@@ -65,7 +65,7 @@ function render(){
  cutout.style.top=m.top===47?'0':''
  const compact=browser.value==='Safari · Sıkıştırılmış'
  phone.classList.toggle('compact',compact)
- $('address').style.order=compact||browser.value==='Safari · Alt'?'1':'0'
+ $('address').style.order=compact||browser.value.endsWith('· Alt')?'1':'0'
  $('address').style.height=android?'56px':'54px'
  $('bar').style.order=2
  $('bar').style.height=rotated?'34px':'46px'
