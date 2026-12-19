@@ -1,4 +1,6 @@
 *{box-sizing:border-box}
+html,body{overflow:hidden;overscroll-behavior:none}
+html,body,#stage,#screen,button,input,select,label,dialog{touch-action:manipulation}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#f6f6fc;color:#19192e;font:14px Arial,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,nav,label,button,strong,footer,#status,#bar,#address,aside{display:flex;align-items:center;justify-content:center}
 header{background:white;padding:16px 3%;border-bottom:1px solid #dddfea;justify-content:space-between;position:relative}
@@ -16,11 +18,11 @@ select{border:none;background:transparent;color:inherit;font:inherit;min-width:0
 #badge.safari{background:linear-gradient(#59d2ff,#1474ef)}
 #badge.safari:after{border:none;width:5px;height:17px;transform:rotate(42deg);background:linear-gradient(red 50%,white 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 main{flex:1;min-height:0;background:radial-gradient(#dcddea .9px,transparent 1px) center/18px 18px;position:relative}
-#stage{position:absolute;inset:0;overflow:auto;display:grid}
+#stage{position:absolute;inset:0;overflow:hidden;overflow:clip}
 #phone{position:absolute;transform-origin:top left;background:white;border-radius:53px;box-shadow:0 0 0 9px #101014,0 0 0 11px #777885,0 0 0 13px #282933,0 24px 55px #24204238;overflow:hidden;display:flex;flex-direction:column}
 #status{justify-content:space-between;padding:0 8%;font-weight:bold;font-size:16px;color:black}
 #status b{position:absolute;background:black;width:124px;height:36px;border-radius:24px;left:50%;transform:translateX(-50%)}
-#screen{flex:1;min-height:0;overflow:auto;display:flex}
+#screen{flex:1;min-height:0;overflow:hidden;display:flex}
 iframe{border:none;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 form{width:84%;margin:auto;text-align:center;padding:16px 0}
@@ -75,7 +77,7 @@ footer{font-size:11px;height:30px;gap:4px}
  nav i,#badge{display:none}
  nav{gap:5px}
  nav label{padding:0 4px}
- nav select{font-size:12px}
+ nav label:first-child{flex:1.5}
 }
 
 /* iPhone 13 and 14 */
@@ -128,10 +130,10 @@ footer{font-size:11px;height:30px;gap:4px}
  #expand{height:32px;font-size:12px;padding:0 9px;gap:5px}
  #help{width:32px}
 }
-body.expanded{padding:0;background:#111116;overflow:hidden}
+body.expanded{padding:0;background:#111116}
 .expanded :is(header,#layouts,aside,footer){display:none}
 .expanded main{background:none}
-.expanded #stage{inset:0;overflow:hidden}
+.expanded #stage{inset:0}
 .expanded #phone{box-shadow:none}
 #shrink{
  position:absolute;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));
@@ -143,3 +145,11 @@ body.expanded{padding:0;background:#111116;overflow:hidden}
 #phone button:disabled{opacity:.35;cursor:default}
 #phone #address button{flex-shrink:0}
 .compact #address{gap:4px;padding-inline:8px}
+
+@media(pointer:coarse){
+ nav select{font-size:16px}
+}
+.landscape form{max-width:430px}
+.landscape form>svg,.landscape form p{display:none}
+.landscape h1{margin:0 0 14px;font-size:24px}
+dialog{overflow:auto;overscroll-behavior:contain}

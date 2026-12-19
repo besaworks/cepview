@@ -2,7 +2,7 @@
 
 [Uygulamayı aç](https://besaworks.github.io/cepview/)
 
-GitHub Pages adresini gir, telefonu ve tarayıcıyı seç. Döndürme, yakınlaştırma ve tarayıcı çubuklarını gizleme araçlarıyla düzeni incele.
+GitHub Pages adresini gir, telefonu ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Telefonu döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
 Üstteki **Tam ekran** düğmesi seçili cihazı ekran oranını koruyarak büyütür. Sağ üstteki küçültme düğmesiyle çıkabilirsin.
 
 

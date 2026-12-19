@@ -12,10 +12,8 @@ reload:'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
 edit:'M4 16 17 3l4 4-13 13-5 1zM14 6l4 4',
 external:'M14 3h7v7M21 3 10 14M10 5H4v15h15v-6',
 rotate:'M7 12l7-7 8 8-7 7zM3 10a8 8 0 0 1 6-7M3 5v5h5',
-plus:'M4 12h16M12 4v16',minus:'M4 12h16',
-fit:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
 full:'M3 3h18v18H3zM3 8h18M3 16h18'}
-const actions={home:'Adresi değiştir',reload:'Yenile',rotate:'Döndür',full:'Tarayıcı çubuklarını aç veya kapat',plus:'Yaklaş',minus:'Uzaklaş',fit:'Sığdır',external:'İlk adresi yeni sekmede aç'}
+const actions={home:'Adresi değiştir',reload:'Yenile',rotate:'Döndür',full:'Tarayıcı çubuklarını aç veya kapat',external:'İlk adresi yeni sekmede aç'}
 for(const [key,name] of Object.entries(actions)){
  document.querySelector('aside').insertAdjacentHTML('beforeend',`<button title="${name}" aria-label="${name}" data-action="${key}"><i data-i="${key}"></i></button>`)
 }
@@ -44,13 +42,12 @@ add('Pixel 10 Pro',412,923)
 add('Redmi Note 14',393,873)
 const device=$('device'),browser=$('browser'),stage=$('stage'),phone=$('phone'),frame=document.querySelector('iframe')
 models.forEach((m,i)=>device.add(new Option(m.name,i)))
-let rotated=false,full=false,zoom=0,site='',iosChoice='Safari'
+let rotated=false,full=false,site='',iosChoice='Safari'
 const positions={'Safari':'bottom','iOS Chrome':'top'}
 function choose(){
  const ios=models[device.value].name.startsWith('iPhone')
  browser.replaceChildren(...(ios?['Safari','iOS Chrome']:['Chrome']).map(v=>new Option(v,v)))
  if(ios)browser.value=iosChoice
- zoom=0
  render()
 }
 let expanded=false
@@ -59,7 +56,6 @@ function setExpanded(value){
  document.body.classList.toggle('expanded',value)
  $('shrink').hidden=!value
  render()
- stage.scrollTo(0,0)
  $(value?'shrink':'expand').focus({preventScroll:true})
 }
 $('expand').onclick=()=>{
@@ -86,7 +82,7 @@ function render(){
  // SE bezels surround the 375 × 667 display.
  const bodyWidth=w+(se?(rotated?174:38):0)
  const bodyHeight=h+(se?(rotated?38:174):0)
- const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):zoom||Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
+ const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
  const s=Math.max(.1,scale)
  $('badge').className=safari?'safari':''
  phone.className=(android?'android ':'')+(full?'full':'')
@@ -115,17 +111,9 @@ function render(){
  document.querySelector('[data-action=full]').classList.toggle('active',full)
  const screen=$('screen')
  document.querySelector('footer').textContent=`Ekran ${w} × ${h}  ·  Site ${screen.clientWidth} × ${screen.clientHeight} px  ·  %${Math.round(s*100)}`
- phone.dataset.scale=s
- const outer=phone.parentElement
- outer.style.width=(expanded?stage.clientWidth:Math.max(stage.clientWidth,bodyWidth*s+40))+'px'
- outer.style.height=(expanded?stage.clientHeight:Math.max(stage.clientHeight,bodyHeight*s+40))+'px'
- phone.style.left=(outer.clientWidth-bodyWidth*s)/2+'px'
- phone.style.top=(outer.clientHeight-bodyHeight*s)/2+'px'
+ phone.style.left=(stage.clientWidth-bodyWidth*s)/2+'px'
+ phone.style.top=(stage.clientHeight-bodyHeight*s)/2+'px'
 }
-const wrap=document.createElement('div')
-wrap.style.cssText='position:relative;overflow:hidden'
-stage.append(wrap)
-wrap.append(phone)
 device.onchange=choose
 browser.onchange=()=>{iosChoice=browser.value;full=false;render()}
 for(const button of $('layouts').children){
@@ -135,7 +123,7 @@ for(const button of $('layouts').children){
   render()
  }
 }
-new ResizeObserver(()=>{zoom=0;render()}).observe(stage)
+new ResizeObserver(render).observe(stage)
 // Frame navigations share session history with the top-level page.
 // A form entry bounds the preview even when the frame is cross-origin.
 let previewId='',atForm=true
@@ -179,13 +167,10 @@ document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{
  case 'home':home();$('url').select();return
  case 'reload':if(!frame.hidden)frame.src=site;return
  case 'external':if(!frame.hidden)window.open(site,'_blank','noopener,noreferrer');else $('url').focus();return
- case 'rotate':rotated=!rotated;zoom=0;break
+ case 'rotate':rotated=!rotated;break
  case 'full':full=!full;break
- case 'fit':zoom=0;break
- default:zoom=Math.min(2,Math.max(.15,+phone.dataset.scale+(btn.dataset.action==='plus'?.1:-.1)))
  }
  render()
- stage.scrollTo((wrap.clientWidth-stage.clientWidth)/2,0)
 })
 $('help').onclick=()=>document.querySelector('dialog').showModal()
 $('closeHelp').onclick=()=>document.querySelector('dialog').close()
