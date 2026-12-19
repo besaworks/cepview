@@ -52,17 +52,21 @@ function choose(){
 function render(){
  const m=models[device.value],android=browser.value==='Chrome',safari=browser.value.startsWith('Safari'),se=m.top===20
  const w=rotated?m.h:m.w,h=rotated?m.w:m.h
- const scale=zoom||Math.min((stage.clientWidth-44)/w,(stage.clientHeight-52)/h,1)
+ const notch=m.top===47
+ // SE bezels surround the 375 × 667 display.
+ const bodyWidth=w+(se?(rotated?174:38):0)
+ const bodyHeight=h+(se?(rotated?38:174):0)
+ const scale=zoom||Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
  const s=Math.max(.1,scale)
  $('badge').className=safari?'safari':''
  phone.className=(android?'android ':'')+(full?'full':'')
- Object.assign(phone.style,{width:w+'px',height:h+'px',transform:'scale('+s+')',borderRadius:se?'5px':android?'32px':'53px',paddingInline:rotated?(android?'24px':'48px'):'0'})
+ phone.classList.toggle('se',se)
+ phone.classList.toggle('notch',notch)
+ phone.classList.toggle('landscape',rotated)
+ Object.assign(phone.style,{width:bodyWidth+'px',height:bodyHeight+'px',transform:'scale('+s+')',borderRadius:se?'52px':notch?'47px':android?'32px':'53px',paddingInline:rotated&&!se?(android?'24px':'48px'):'0'})
  $('status').hidden=rotated
  $('status').style.height=m.top+'px'
- const cutout=document.querySelector('#status b')
- cutout.hidden=se
- cutout.style.height=m.top===47?'30px':''
- cutout.style.top=m.top===47?'0':''
+ document.querySelector('#status b').hidden=se||notch
  const compact=browser.value==='Safari · Sıkıştırılmış'
  phone.classList.toggle('compact',compact)
  $('address').style.order=compact||browser.value.endsWith('· Alt')?'1':'0'
@@ -77,10 +81,10 @@ function render(){
  document.querySelector('footer').textContent=`Ekran ${w} × ${h}  ·  Site ${screen.clientWidth} × ${screen.clientHeight} px  ·  %${Math.round(s*100)}`
  phone.dataset.scale=s
  const outer=phone.parentElement
- outer.style.width=Math.max(stage.clientWidth,w*s+40)+'px'
- outer.style.height=Math.max(stage.clientHeight,h*s+40)+'px'
- phone.style.left=(outer.clientWidth-w*s)/2+'px'
- phone.style.top=(outer.clientHeight-h*s)/2+'px'
+ outer.style.width=Math.max(stage.clientWidth,bodyWidth*s+40)+'px'
+ outer.style.height=Math.max(stage.clientHeight,bodyHeight*s+40)+'px'
+ phone.style.left=(outer.clientWidth-bodyWidth*s)/2+'px'
+ phone.style.top=(outer.clientHeight-bodyHeight*s)/2+'px'
 }
 const wrap=document.createElement('div')
 wrap.style.cssText='position:relative;overflow:hidden'
