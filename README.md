@@ -2,16 +2,27 @@
 
 [Uygulamayı aç](https://besaworks.github.io/cepview/)
 
-GitHub Pages adresini gir, telefonu ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Telefonu döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
+GitHub Pages adresini gir, telefonu veya tableti ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
 Üstteki **Tam ekran** düğmesi seçili cihazı ekran oranını koruyarak büyütür. Sağ üstteki küçültme düğmesiyle çıkabilirsin.
 
 
 Safari’yi seçtikten sonra tarayıcı menüsünün altındaki düğmelerden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir. iOS Chrome adres çubuğunu da Üst veya Alt konuma taşıyabilirsin.
 
+Cihaz listesinde 27 telefon ve 6 tablet bulunur. Tablet profillerinin dikey ekran ölçüleri aşağıdadır. Yatayda genişlik ve yükseklik yer değiştirir.
+
+| Tablet | CSS piksel |
+| --- | --- |
+| iPad mini (A17 Pro) | 744 × 1133 |
+| iPad Air 11″ | 820 × 1180 |
+| iPad Pro 13″ | 1032 × 1376 |
+| Galaxy Tab A9 | 600 × 1005 |
+| Pixel Tablet | 800 × 1280 |
+| Galaxy Tab S10+ | 876 × 1400 |
+
 - iPhone’da Safari → Paylaş → Ana Ekrana Ekle.
 - Android ve Windows’ta Chrome veya Edge menüsünden yükle.
 - Yerelde çalıştırmak için proje klasöründe `python3 -m http.server 8080` çalıştır ve http://localhost:8080 adresini aç.
 
-27 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı, CSS safe-area değişkenleri ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
+33 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı, CSS safe-area değişkenleri ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
 
 Bağımlılık ve derleme gerekmez. GitHub Pages kaynağı main dalının kök dizinidir. Arayüz dosyaları değiştiğinde sw.js içindeki önbellek sürümünü güncelle.

@@ -19,33 +19,52 @@ for(const [key,name] of Object.entries(actions)){
 }
 document.querySelectorAll('i').forEach(i=>i.innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i.dataset.i]}"/></svg>`)
 const models=[]
-function add(name,w,h,top=30){models.push({name,w,h,top})}
+const iphone={group:'iPhone',apple:true}
+const androidPhone={group:'Android telefonlar'}
+const ipad={group:'iPad',apple:true,tablet:true}
+const androidTablet={group:'Android tabletler',tablet:true}
+function add(type,name,w,h,top=type.tablet?24:30){
+ models.push({...type,name,w,h,top})
+}
 for(const n of [17,16,15]){
  const base=n===17?[402,874,62]:[393,852,59]
- add('iPhone '+n,...base)
- add('iPhone '+n+' Pro',...(n===15?base:[402,874,62]))
- add('iPhone '+n+' Pro Max',...(n===15?[430,932,59]:[440,956,62]))
+ add(iphone,'iPhone '+n,...base)
+ add(iphone,'iPhone '+n+' Pro',...(n===15?base:[402,874,62]))
+ add(iphone,'iPhone '+n+' Pro Max',...(n===15?[430,932,59]:[440,956,62]))
 }
-add('iPhone 16 Plus',430,932,59)
-add('iPhone 14',390,844,47)
-add('iPhone 13',390,844,47)
-add('iPhone SE (2022)',375,667,20)
+add(iphone,'iPhone 16 Plus',430,932,59)
+add(iphone,'iPhone 14',390,844,47)
+add(iphone,'iPhone 13',390,844,47)
+add(iphone,'iPhone SE (2022)',375,667,20)
 for(const n of [26,25,24]){
- add('Galaxy S'+n,360,780)
- add('Galaxy S'+n+' Ultra',412,n===24?915:891)
- add('Galaxy S'+n+' FE'+(n===26?' (tahmini)':''),384,832)
+ add(androidPhone,'Galaxy S'+n,360,780)
+ add(androidPhone,'Galaxy S'+n+' Ultra',412,n===24?915:891)
+ add(androidPhone,'Galaxy S'+n+' FE'+(n===26?' (tahmini)':''),384,832)
 }
-add('Galaxy A16',384,832)
-add('Galaxy A56',384,832)
-add('Pixel 9',412,923)
-add('Pixel 10 Pro',412,923)
-add('Redmi Note 14',393,873)
+add(androidPhone,'Galaxy A16',384,832)
+add(androidPhone,'Galaxy A56',384,832)
+add(androidPhone,'Pixel 9',412,923)
+add(androidPhone,'Pixel 10 Pro',412,923)
+add(androidPhone,'Redmi Note 14',393,873)
+add(ipad,'iPad mini (A17 Pro)',744,1133)
+add(ipad,'iPad Air 11″',820,1180)
+add(ipad,'iPad Pro 13″',1032,1376)
+add(androidTablet,'Galaxy Tab A9',600,1005)
+add(androidTablet,'Pixel Tablet',800,1280)
+add(androidTablet,'Galaxy Tab S10+',876,1400)
 const device=$('device'),browser=$('browser'),stage=$('stage'),phone=$('phone'),frame=document.querySelector('iframe')
-models.forEach((m,i)=>device.add(new Option(m.name,i)))
+models.forEach((m,i)=>{
+ if(device.lastElementChild?.label!==m.group){
+  const section=document.createElement('optgroup')
+  section.label=m.group
+  device.append(section)
+ }
+ device.lastElementChild.append(new Option(m.name,i))
+})
 let rotated=false,full=false,site='',iosChoice='Safari'
 const positions={'Safari':'bottom','iOS Chrome':'top'}
 function choose(){
- const ios=models[device.value].name.startsWith('iPhone')
+ const ios=models[device.value].apple
  browser.replaceChildren(...(ios?['Safari','iOS Chrome']:['Chrome']).map(v=>new Option(v,v)))
  if(ios)browser.value=iosChoice
  render()
@@ -82,19 +101,24 @@ function render(){
  // SE bezels surround the 375 × 667 display.
  const bodyWidth=w+(se?(rotated?174:38):0)
  const bodyHeight=h+(se?(rotated?38:174):0)
+ $('layouts').hidden=android
  const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
  const s=Math.max(.1,scale)
  $('badge').className=safari?'safari':''
  phone.className=(android?'android ':'')+(full?'full':'')
  phone.classList.toggle('se',se)
  phone.classList.toggle('notch',notch)
+ phone.classList.toggle('tablet',m.tablet)
  phone.classList.toggle('landscape',rotated)
- Object.assign(phone.style,{width:bodyWidth+'px',height:bodyHeight+'px',transform:'scale('+s+')',borderRadius:se?'52px':notch?'47px':android?'32px':'53px',paddingInline:rotated&&!se?(android?'24px':'48px'):'0'})
- $('status').hidden=rotated
+ Object.assign(phone.style,{
+  width:bodyWidth+'px',height:bodyHeight+'px',transform:'scale('+s+')',
+  borderRadius:m.tablet?'22px':se?'52px':notch?'47px':android?'32px':'53px',
+  paddingInline:rotated&&!se&&!m.tablet?(android?'24px':'48px'):'0'
+ })
+ $('status').hidden=rotated&&!m.tablet
  $('status').style.height=m.top+'px'
- document.querySelector('#status b').hidden=se||notch
+ document.querySelector('#status b').hidden=se||notch||m.tablet
  const position=positions[browser.value]
- $('layouts').hidden=android
  for(const button of $('layouts').children){
   button.hidden=!safari&&button.dataset.position==='compact'
   button.setAttribute('aria-pressed',String(!full&&position===button.dataset.position))
@@ -104,12 +128,18 @@ function render(){
  $('address').style.order=compact||position==='bottom'?'1':'0'
  $('address').style.height=android?'56px':'54px'
  $('bar').style.order=2
- $('bar').style.height=rotated?'34px':'46px'
+ $('bar').style.height=rotated&&!m.tablet?'34px':'46px'
  $('gesture').style.order=3
  $('gesture').hidden=se
- $('gesture').style.height=android?'22px':rotated?'18px':'34px'
+ $('gesture').style.height=m.tablet?'20px':android?'22px':rotated?'18px':'34px'
  document.querySelector('[data-action=full]').classList.toggle('active',full)
  const screen=$('screen')
+ // Give the form the displayed size, while the iframe keeps the model's CSS viewport.
+ Object.assign($('startArea').style,{
+  width:screen.clientWidth*s+'px',
+  height:screen.clientHeight*s+'px',
+  transform:'scale('+1/s+')'
+ })
  document.querySelector('footer').textContent=`Ekran ${w} × ${h}  ·  Site ${screen.clientWidth} × ${screen.clientHeight} px  ·  %${Math.round(s*100)}`
  phone.style.left=(stage.clientWidth-bodyWidth*s)/2+'px'
  phone.style.top=(stage.clientHeight-bodyHeight*s)/2+'px'
@@ -130,7 +160,7 @@ let previewId='',atForm=true
 function showPreview(visible){
  atForm=!visible
  frame.hidden=atForm
- $('form').hidden=visible
+ $('startArea').hidden=visible
  $('host').textContent=visible?new URL(site).host+new URL(site).pathname:'CepView'
  document.querySelectorAll('[data-action=back]').forEach(b=>b.disabled=atForm)
  document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)

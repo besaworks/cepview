@@ -22,10 +22,16 @@ main{flex:1;min-height:0;background:radial-gradient(#dcddea .9px,transparent 1px
 #phone{position:absolute;transform-origin:top left;background:white;border-radius:53px;box-shadow:0 0 0 9px #101014,0 0 0 11px #777885,0 0 0 13px #282933,0 24px 55px #24204238;overflow:hidden;display:flex;flex-direction:column}
 #status{justify-content:space-between;padding:0 8%;font-weight:bold;font-size:16px;color:black}
 #status b{position:absolute;background:black;width:124px;height:36px;border-radius:24px;left:50%;transform:translateX(-50%)}
-#screen{flex:1;min-height:0;overflow:hidden;display:flex}
+#screen{flex:1;min-height:0;overflow:hidden;overflow:clip;display:flex;align-items:center;justify-content:center}
+#startArea{container-type:size;flex:none;display:grid;place-items:center}
+.tablet #status{padding:0 20px;font-size:13px}
+.tablet #gesture:after{width:20%}
+.tablet #host{max-width:620px}
+.tablet #bar{justify-content:center;gap:32px}
 iframe{border:none;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
-form{width:84%;margin:auto;text-align:center;padding:16px 0}
+form{width:min(90%,380px);min-width:0;text-align:center}
+form>svg{max-width:300px}
 h1{font-size:29px;letter-spacing:-1px;margin:21px 0 8px}
 p{line-height:1.55;color:#696a80;font-size:16px;margin:0 0 26px}
 form label,.primary{height:54px;border-radius:15px;font-size:16px}
@@ -149,7 +155,41 @@ body.expanded{padding:0;background:#111116}
 @media(pointer:coarse){
  nav select{font-size:16px}
 }
-.landscape form{max-width:430px}
-.landscape form>svg,.landscape form p{display:none}
-.landscape h1{margin:0 0 14px;font-size:24px}
 dialog{overflow:auto;overscroll-behavior:contain}
+
+/* Use the space actually visible after the device has been fitted. */
+@container (max-height:480px) or (max-width:320px){
+ form>svg{max-width:190px}
+ form h1{font-size:23px;margin:10px 0 6px}
+ form p{font-size:14px;margin-bottom:18px}
+ form label,.primary{height:44px;border-radius:12px;font-size:14px}
+}
+@container (max-height:365px) or (max-width:230px){
+ form>svg,form p{display:none}
+ form h1{margin:0 0 14px;font-size:21px}
+}
+@container (max-height:175px) or (max-width:180px){
+ form h1{display:none}
+ form label,.primary{height:clamp(30px,40cqh,44px);border-radius:10px;padding:0 8px}
+ .primary,.primary:hover{margin-top:6px}
+}
+@container (max-width:210px){
+ form i{display:none}
+ .primary{font-size:12px}
+}
+@container (max-width:145px){
+ .primary{white-space:normal;font-size:11px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ header{flex-wrap:nowrap;padding:4px 2%;gap:6px}
+ strong{font-size:0;gap:0}
+ nav{order:0;flex:1;min-width:0;gap:5px}
+ nav label:first-child{flex:1.5}
+ nav i,#badge,footer{display:none}
+ #layouts{margin:2px 0}
+ aside{right:5px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}
+ #stage{inset:0 50px 0 0}
+}
+@media(min-width:851px) and (min-height:551px){
+ body:not(.expanded) #stage{inset-inline:calc(3% + 52px)}
+}
