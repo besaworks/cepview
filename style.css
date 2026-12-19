@@ -22,7 +22,7 @@ main{flex:1;min-height:0;background:radial-gradient(#dcddea .9px,transparent 1px
 #phone{position:absolute;transform-origin:top left;background:white;border-radius:53px;box-shadow:0 0 0 9px #101014,0 0 0 11px #777885,0 0 0 13px #282933,0 24px 55px #24204238;overflow:hidden;display:flex;flex-direction:column}
 #status{justify-content:space-between;padding:0 8%;font-weight:bold;font-size:16px;color:black}
 #status b{position:absolute;background:black;width:124px;height:36px;border-radius:24px;left:50%;transform:translateX(-50%)}
-#screen{flex:1;min-height:0;overflow:hidden;overflow:clip;display:flex;align-items:center;justify-content:center}
+#screen{z-index:1;flex:1;min-height:0;overflow:hidden;overflow:clip;display:flex;align-items:center;justify-content:center}
 #startArea{container-type:size;flex:none;display:grid;place-items:center}
 .tablet #status{padding:0 20px;font-size:13px}
 .tablet #gesture:after{width:20%}
@@ -43,7 +43,9 @@ input{flex:1;min-width:0;font-size:16px;border:none;background:none;outline:none
 #address,#bar,#gesture{background:#f7f7fa}
 #address{padding:6px 14px;border-top:1px solid #eee}
 #host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;background:#e9e9ef;line-height:38px;border-radius:20px;flex:1}
-#bar{justify-content:space-around;color:#1671ed}
+#bar{justify-content:space-around;color:#1671ed;overflow:hidden}
+#phone #bar button{max-height:100%}
+#phone.se::before,#phone.se::after,.se #status::before,.se #screen::before{pointer-events:none}
 #phone button:not(.primary),aside button{border:0;background:transparent;padding:0;width:42px;height:40px}
 #gesture{display:grid;place-items:end center;padding-bottom:7px}
 #gesture:after{content:'';width:34%;height:5px;border-radius:5px;background:black}
