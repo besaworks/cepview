@@ -41,16 +41,17 @@ add('Pixel 10 Pro',412,923)
 add('Redmi Note 14',393,873)
 const device=$('device'),browser=$('browser'),stage=$('stage'),phone=$('phone'),frame=document.querySelector('iframe')
 models.forEach((m,i)=>device.add(new Option(m.name,i)))
-let rotated=false,full=false,zoom=0,site='',iosChoice='Safari · Alt'
+let rotated=false,full=false,zoom=0,site='',iosChoice='Safari'
+const positions={'Safari':'bottom','iOS Chrome':'top'}
 function choose(){
  const ios=models[device.value].name.startsWith('iPhone')
- browser.replaceChildren(...(ios?['Safari · Alt','Safari · Sıkıştırılmış','Safari · Üst','iOS Chrome · Üst','iOS Chrome · Alt']:['Chrome']).map(v=>new Option(v,v)))
+ browser.replaceChildren(...(ios?['Safari','iOS Chrome']:['Chrome']).map(v=>new Option(v,v)))
  if(ios)browser.value=iosChoice
  zoom=0
  render()
 }
 function render(){
- const m=models[device.value],android=browser.value==='Chrome',safari=browser.value.startsWith('Safari'),se=m.top===20
+ const m=models[device.value],android=browser.value==='Chrome',safari=browser.value==='Safari',se=m.top===20
  const w=rotated?m.h:m.w,h=rotated?m.w:m.h
  const notch=m.top===47
  // SE bezels surround the 375 × 667 display.
@@ -67,9 +68,15 @@ function render(){
  $('status').hidden=rotated
  $('status').style.height=m.top+'px'
  document.querySelector('#status b').hidden=se||notch
- const compact=browser.value==='Safari · Sıkıştırılmış'
+ const position=positions[browser.value]
+ $('layouts').hidden=android
+ for(const button of $('layouts').children){
+  button.hidden=!safari&&button.dataset.position==='compact'
+  button.setAttribute('aria-pressed',String(!full&&position===button.dataset.position))
+ }
+ const compact=position==='compact'
  phone.classList.toggle('compact',compact)
- $('address').style.order=compact||browser.value.endsWith('· Alt')?'1':'0'
+ $('address').style.order=compact||position==='bottom'?'1':'0'
  $('address').style.height=android?'56px':'54px'
  $('bar').style.order=2
  $('bar').style.height=rotated?'34px':'46px'
@@ -91,7 +98,14 @@ wrap.style.cssText='position:relative;overflow:hidden'
 stage.append(wrap)
 wrap.append(phone)
 device.onchange=choose
-browser.onchange=()=>{iosChoice=browser.value;render()}
+browser.onchange=()=>{iosChoice=browser.value;full=false;render()}
+for(const button of $('layouts').children){
+ button.onclick=()=>{
+  positions[browser.value]=button.dataset.position
+  full=false
+  render()
+ }
+}
 new ResizeObserver(()=>{zoom=0;render()}).observe(stage)
 function home(){
  frame.hidden=true
