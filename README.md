@@ -26,3 +26,5 @@ Cihaz listesinde 27 telefon ve 6 tablet bulunur. Tablet profillerinin dikey ekra
 33 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı, CSS safe-area değişkenleri ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
 
 Bağımlılık ve derleme gerekmez. GitHub Pages kaynağı main dalının kök dizinidir. Arayüz dosyaları değiştiğinde sw.js içindeki önbellek sürümünü güncelle.
+
+Küçültülmüş iPhone SE (2022) önizlemesinde aynı kökenden açılan Flutter Web uygulamaları için dokunma toleransı uygulanır. Parmağın ilk temastan itibaren hareketi ana ekranda 14 CSS pikselin altında kaldığında dokunma ilk noktada tamamlanır. Bu mesafeyi geçen sürüklemeler normal şekilde iletilir.

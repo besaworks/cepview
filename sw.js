@@ -1,5 +1,5 @@
-const cacheName='cepview-v9'
-const assets=['./','index.html','style.css?v=9','app.js?v=9','manifest.webmanifest','180.png','192.png','512.png']
+const cacheName='cepview-v10'
+const assets=['./','index.html','style.css?v=10','app.js?v=10','manifest.webmanifest','180.png','192.png','512.png']
 const urls=assets.map(path=>new URL(path,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(urls))))
 self.addEventListener('fetch',e=>{

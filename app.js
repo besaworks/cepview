@@ -154,6 +154,51 @@ for(const button of $('layouts').children){
  }
 }
 new ResizeObserver(render).observe(stage)
+
+// A small finger movement can exceed Flutter's tap slop when the SE is
+// scaled down. Keep the initial contact until the finger starts a drag.
+// Only same-origin previews expose a document to the parent.
+function stabilizeSETaps(){
+ if(!site||frame.hidden||new URL(site).origin!==location.origin)return
+ let doc
+ try{doc=frame.contentDocument}catch{return}
+ if(!doc)return
+ const tapRadius=14 // CSS pixels on the host screen
+ let start
+ function track(event){
+  if(!start||event.pointerId!==start.id)return
+  const distance=Math.hypot(event.clientX-start.x,event.clientY-start.y)
+  if(event.target!==start.target||distance*start.scale>=tapRadius){
+   start=null
+   return
+  }
+  if(distance===0&&event.type==='pointerup')return
+  if(event.type==='pointermove'){
+   event.stopPropagation()
+   return
+  }
+  // Flutter also processes the release position. Keep the original events
+  // (including their timestamps) so long presses and cancellation still work.
+  Object.defineProperties(event,{
+   clientX:{value:start.x},clientY:{value:start.y},
+   offsetX:{value:start.offsetX},offsetY:{value:start.offsetY}
+  })
+ }
+ doc.addEventListener('pointerdown',event=>{
+  start=null
+  if(event.pointerType!=='touch'||!event.isPrimary||event.target.localName!=='flutter-view')return
+  if(!phone.classList.contains('se'))return
+  const scale=frame.getBoundingClientRect().width/frame.clientWidth
+  if(scale>=1)return
+  start={id:event.pointerId,target:event.target,scale,
+   x:event.clientX,y:event.clientY,offsetX:event.offsetX,offsetY:event.offsetY}
+ },true)
+ doc.addEventListener('pointermove',track,true)
+ doc.addEventListener('pointerup',event=>{track(event);start=null},true)
+ doc.addEventListener('pointercancel',()=>{start=null},true)
+}
+frame.addEventListener('load',stabilizeSETaps)
+
 // Frame navigations share session history with the top-level page.
 // A form entry bounds the preview even when the frame is cross-origin.
 let previewId='',atForm=true
