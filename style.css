@@ -198,16 +198,24 @@ dialog{overflow:auto;overscroll-behavior:contain}
 
 #pickApk{color:#5d39d8;border-color:#cfc5ff}
 #apkDialog{width:440px}
-#apkDialog h2{margin-top:0}
+.apkTop{display:flex;justify-content:space-between;align-items:center}
+#apkStep{color:#5d39d8;font-size:12px;font-weight:bold;letter-spacing:.6px}
+#cancelApk{font-size:23px;width:36px;height:36px;border:0;background:#f5f4fc}
+#apkDialog h2{margin:6px 0 0;font-size:22px;outline:none}
+#apkDialog a{font-weight:600;text-underline-offset:3px}
+#apkDialog #apkStatus{font-weight:bold}
+#apkDialog #destination,#apkDialog #repoInfo{background:#f5f4fc;border-radius:10px;padding:10px;color:#403666}
+#chooseFile{width:100%;color:#5d39d8;border:1px dashed #886eee;background:#f5f4fc}
+@media(max-width:380px){#apkDialog{padding:16px}}
 #apkDialog p{font-size:14px;margin:12px 0;overflow-wrap:anywhere}
 #apkDialog label{display:grid;height:auto;gap:6px;justify-content:stretch;border:0;padding:0;margin:12px 0;outline:none}
 #apkDialog input{border:1px solid #dedeea;border-radius:10px;padding:10px;width:100%}
 #apkDialog input:focus{border-color:#6642ed}
 #apkDialog a,#apkDialog #apkStatus{color:#5d39d8}
 #apkDialog #fileInfo{padding:10px 14px;border-radius:12px;background:#f3f0ff;color:#49339a;font-weight:bold}
-.apkButtons{display:flex;justify-content:flex-end;gap:12px}
-#sendApk{background:#6541e7;color:white}
-#sendApk:disabled{opacity:.6}
+.apkButtons{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.apkButtons button:not(#apkBack){background:#6541e7;color:white}
+#apkDialog button:disabled{opacity:.55;cursor:default}
 .apk-mode :is(#address,#bar,#status,#gesture,nav label:nth-child(2),aside:not(#apkActions)){display:none}
 .apk-mode #screen{background:#181820}
 #androidScreen{width:100%;height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-touch-callout:none}

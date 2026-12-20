@@ -8,7 +8,7 @@
 <link rel="icon" href="192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>CepView</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <header>
 <strong><img src="192.png" width="36" alt="">CepView</strong>
 <nav>
@@ -78,21 +78,38 @@
 <p><b>Site görünmüyor mu?</b><br>Bazı siteler gömülmeyi engeller. Kendi sitende CSP frame-ancestors ve X-Frame-Options ayarlarını kontrol et. HTTPS içinde HTTP engellenebilir.</p>
 <p>Ölçüler yaklaşık CSS piksel değerleridir. Tarayıcı motoru, piksel yoğunluğu ve dokunmatik özellikler kullandığın cihaza bağlıdır. Adres çubuğu ilk girilen adresi gösterir.</p></dialog>
 <dialog id="apkDialog" aria-labelledby="apkTitle">
-<h2 id="apkTitle">Android uygulamasını aç</h2>
-<p id="fileInfo"></p>
-<div id="connectFields">
-<a id="startTest" href="https://github.com/besaworks/cepview/actions/workflows/cepview-apk.yml" target="_blank" rel="noopener noreferrer">GitHub’da test oturumu başlat ↗</a>
-<p>Tailscale’i aç. GitHub’da Run workflow ile 10, 20 veya 30 dakikalık test başlat. Oturum hazır olunca aşağıdaki bilgileri gir.</p>
-<label>GitHub test makinesi<input id="endpoint" placeholder="cepview-test.ornek.ts.net" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-<label>Bağlantı anahtarı<input type="password" id="pairKey" autocomplete="off"></label>
-<p>GitHub Actions için kaydettiğin CEPVIEW_KEY parolasını kullan.</p>
+<div class="apkTop"><span id="apkStep"></span><button id="cancelApk" aria-label="Kapat">×</button></div>
+<h2 id="apkTitle" tabindex="-1" autofocus></h2>
+<div id="githubStep">
+<p>APK’n kendi depondaki GitHub Actions oturumunda çalışır. Önce deponu hazırla, sonra Tailscale ile kendi özel ağına bağlan.</p>
+<p><a href="https://github.com/besaworks/cepview/fork" target="_blank" rel="noopener noreferrer">CepView’ı hesabıma kopyala</a><br>Kişisel hesabını seç ve <b>Create fork</b> ile kopyala. Zaten bir kopyan varsa doğrudan aşağıya gir.</p>
+<label>GitHub kullanıcı adın veya depon<input id="apkRepo" placeholder="kullanici/cepview" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<p id="actionsHint" hidden><a id="enableActions" target="_blank" rel="noopener noreferrer">Depomda Actions’ı aç</a><br>İstenirse <b>Enable workflows</b> ile etkinleştir.</p>
+<p>GitHub parolanı veya erişim belirtecini buraya girme. Test süresi kendi GitHub hesabına yazılır.</p>
 </div>
+<div id="networkStep" hidden>
+<p id="repoInfo"></p>
+<p><a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale’i kur ve bağlan</a>. İlk kullanımda rehberdeki özel ağ ayarlarını yap ve <a id="repoSecrets" target="_blank" rel="noopener noreferrer">depona üç gizli anahtarı ekle</a>.</p>
+<p><a id="startTest" target="_blank" rel="noopener noreferrer">Kendi test oturumumu başlat</a><br>GitHub’da <b>Run workflow</b> ile main dalını ve süreyi seç. Hazır olunca <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Tailscale cihazlarından</a> cepview-test adresini kopyala.</p>
+<label>Test makinesinin DNS adı<input id="endpoint" placeholder="cepview-test.ornek.ts.net" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Bağlantı anahtarın (CEPVIEW_KEY)<input type="password" id="pairKey" autocomplete="off"></label>
+<p>Yalnızca kendi Tailscale adresini kullan. Anahtar bu cihazda kaydedilmez.</p>
+</div>
+<div id="uploadStep" hidden>
 <p id="destination"></p>
-<p>Yalnızca güvendiğin APK’ları kullan. APK doğrudan GitHub’daki geçici Android emülatörüne gönderilir. Apple modellerinde yalnızca ekran boyutu uygulanır.</p>
-<a id="installGuide" href="https://github.com/besaworks/cepview/blob/main/APK.md" target="_blank" rel="noopener noreferrer">İlk kurulum ve bağlantı rehberi ↗</a>
+<button id="chooseFile">APK dosyası seç</button>
+<p id="fileInfo" hidden></p>
+<p>En fazla 300 MiB. Yalnızca güvendiğin APK’ları yükle. Dosya doğrudan kendi geçici Android emülatörüne gönderilir.</p>
+</div>
+<a id="installGuide" href="https://github.com/besaworks/cepview/blob/main/APK.md" target="_blank" rel="noopener noreferrer">Kurulum rehberi</a>
 <p id="apkStatus" role="status"></p>
-<div class="apkButtons"><button id="cancelApk">Vazgeç</button><button id="sendApk">Yükle ve aç</button></div>
+<div class="apkButtons">
+<button id="apkBack">Geri</button>
+<button id="nextApk">Tailscale’e geç</button>
+<button id="connectApk" hidden>Bağlantıyı doğrula</button>
+<button id="sendApk" hidden disabled>Yükle ve aç</button>
+</div>
 </dialog>
-<script src="app.js?v=12"></script>
-<script src="apk.js?v=12"></script>
+<script src="app.js?v=13"></script>
+<script src="apk.js?v=13"></script>
 </html>

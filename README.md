@@ -1,7 +1,7 @@
 # CepView
 
 [Uygulamayı aç](https://besaworks.github.io/cepview/)
-**APK seç** ile Android uygulamalarını da test edebilirsin. [GitHub Actions ile telefondan canlı APK testi](APK.md)
+**APK seç** ile kendi GitHub deponu ve Tailscale ağını kullanarak Android uygulamalarını test edebilirsin. [GitHub Actions ile telefondan canlı APK testi](APK.md)
 
 
 GitHub Pages adresini gir, telefonu veya tableti ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.

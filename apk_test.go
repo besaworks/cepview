@@ -13,7 +13,7 @@ import (
 )
 
 func TestAuth(t *testing.T) {
-	a := &api{secret: strings.Repeat("a", 43), origin: "http://127.0.0.1:8765", d: &device{}}
+	a := &api{repository: "Example-User/my-preview", secret: strings.Repeat("a", 43), origin: "http://127.0.0.1:8765", d: &device{}}
 	for _, c := range []struct {
 		method, path, origin, key string
 		code                      int
@@ -22,6 +22,10 @@ func TestAuth(t *testing.T) {
 		{"POST", "/api/status", "", "", 401}, {"POST", "/api/status", "https://other.example", a.secret, 403},
 		{"POST", "/api/status", "https://besaworks.github.io", a.secret, 200},
 		{"OPTIONS", "/api/start", "https://besaworks.github.io", "", 204},
+		{"POST", "/api/status", "https://example-user.github.io", a.secret, 200},
+		{"OPTIONS", "/api/start", "https://example-user.github.io", "", 204},
+		{"POST", "/api/status", "https://example-user.github.io", "bad", 401},
+		{"POST", "/api/status", "https://other.github.io", a.secret, 403},
 		{"POST", "/api/status", a.origin, a.secret, 200},
 		{"GET", "/api/frame", a.origin, a.secret, 405},
 		{"POST", "/api/install", a.origin, a.secret, 400},
@@ -35,7 +39,10 @@ func TestAuth(t *testing.T) {
 		if w.Code != c.code {
 			t.Fatalf("%s %s got %d want %d", c.method, c.path, w.Code, c.code)
 		}
-		if c.origin == "https://besaworks.github.io" && w.Header().Get("Access-Control-Allow-Origin") != c.origin {
+		if c.path == "/api/status" && c.code == 200 && !strings.Contains(w.Body.String(), a.repository) {
+			t.Fatal("missing session repository")
+		}
+		if strings.HasSuffix(c.origin, ".github.io") && c.code != 403 && w.Header().Get("Access-Control-Allow-Origin") != c.origin {
 			t.Fatal("CORS")
 		}
 	}
@@ -111,4 +118,29 @@ func TestEmulator(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitForColor(true)
+}
+
+func TestOwnerSession(t *testing.T) {
+	t.Setenv("GITHUB_ACTIONS", "true")
+	t.Setenv("GITHUB_REPOSITORY", "Example-User/my-preview")
+	t.Setenv("GITHUB_REPOSITORY_OWNER", "Example-User")
+	t.Setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+	t.Setenv("GITHUB_REF", "refs/heads/main")
+	t.Setenv("GITHUB_ACTOR", "example-user")
+	t.Setenv("GITHUB_TRIGGERING_ACTOR", "Example-User")
+	if !ownerSession() {
+		t.Fatal("personal fork rejected")
+	}
+	for key, value := range map[string]string{
+		"GITHUB_ACTIONS": "false", "GITHUB_REPOSITORY": "another/cepview",
+		"GITHUB_ACTOR": "visitor", "GITHUB_TRIGGERING_ACTOR": "visitor",
+		"GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/dev",
+	} {
+		t.Run(key, func(t *testing.T) {
+			t.Setenv(key, value)
+			if ownerSession() {
+				t.Fatal("unexpected session")
+			}
+		})
+	}
 }

@@ -2,12 +2,16 @@
 ;(()=>{
  const dialog=$('apkDialog'), screen=$('androidScreen'), file=$('apkFile')
  const address=$('endpoint'),key=$('pairKey'),status=$('apkStatus')
- const pages=location.hostname==='besaworks.github.io'
+ const repo=$('apkRepo'),direct=location.hostname.endsWith('.ts.net')
+ let saved={},current=0
  let connected=null,selected=null,controller=null,previousImage='',sequence=0
  let chain=Promise.resolve(),pointer=null,noticeTimer
- address.value=pages?'':location.origin
- if(pages){
-  try{address.value=localStorage.getItem('cepview-runner')||''}catch{}
+ if(direct){
+  address.value=location.origin
+  address.readOnly=true
+ }else{
+  try{saved=JSON.parse(localStorage.getItem('cepview-session-info'))||{}}catch{}
+  repo.value=saved.repo||''
  }
  function notify(message){
   clearTimeout(noticeTimer)
@@ -39,7 +43,6 @@
   return {w:m.w,h:m.h,rotate:rotated}
  }
  function parseConnection(){
-  if(connected)return connected
   const raw=address.value.trim()
   let url
   try{url=new URL(raw.includes('://')?raw:'https://'+raw)}catch{throw new Error('GitHub test makinesinin DNS adını gir.')}
@@ -49,25 +52,116 @@
   }
   const secret=key.value.trim()
   if(secret.length<32)throw new Error('GitHub’da CEPVIEW_KEY olarak kaydettiğin anahtarı gir.')
-  return {origin:url.origin,key:secret}
+  return {origin:url.origin,key:secret,repo:repository()}
  }
- function connectionFields(){
-  $('connectFields').hidden=!!connected
-  $('destination').textContent=connected?'Hedef • '+connected.origin:''
+ function repository(){
+  const raw=repo.value.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'')
+  const [owner,name='cepview',extra]=raw.split('/')
+  if(extra!==undefined||!/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(owner)||
+     !/^[a-z0-9_.-]{1,100}$/i.test(name)||name==='.'||name==='..')return ''
+  return (owner+'/'+name).toLowerCase()
  }
- $('pickApk').onclick=()=>{file.value='';file.click()}
+ function repoLinks(){
+  const slug=repository()
+  $('actionsHint').hidden=!slug
+  if(!slug)return
+  const base='https://github.com/'+slug
+  $('enableActions').href=base+'/actions'
+  $('repoSecrets').href=base+'/settings/secrets/actions'
+  $('startTest').href=base+'/actions/workflows/cepview-apk.yml'
+  $('repoInfo').textContent='GitHub Actions · '+slug
+ }
+ function step(n){
+  current=n
+  const titles=['GitHub Actions’ı hazırla','Tailscale ile bağlan','APK yükle']
+  $('apkStep').textContent='ANDROID TESTİ  ·  '+(n+1)+' / 3'
+  $('apkTitle').textContent=titles[n]
+  $('githubStep').hidden=$('nextApk').hidden=n!==0
+  $('networkStep').hidden=$('connectApk').hidden=n!==1
+  $('uploadStep').hidden=$('sendApk').hidden=n!==2
+  $('apkBack').hidden=n===0||apkActive
+  $('installGuide').hidden=n===2
+  status.textContent=''
+  key.value=''
+  file.value=''
+  selected=null
+  $('sendApk').disabled=$('fileInfo').hidden=true
+  if(n===2)$('destination').textContent=connected.repo+' · '+connected.origin
+  if(!dialog.open)dialog.showModal()
+  $('apkTitle').focus({preventScroll:true})
+  dialog.scrollTop=0
+ }
+ repo.oninput=()=>{status.textContent='';repoLinks()}
+ $('pickApk').onclick=()=>{
+  if(controller)return
+  repoLinks()
+  step(connected?2:0)
+ }
+ $('nextApk').onclick=()=>{
+  const slug=repository()
+  if(!slug){
+   status.textContent='Kullanıcı adını veya kullanıcı/depo biçiminde GitHub deponu gir.'
+   repo.focus()
+   return
+  }
+  repo.value=slug
+  repoLinks()
+  if(!direct)address.value=slug===saved.repo?saved.origin:''
+  step(1)
+ }
+ $('apkBack').onclick=()=>{
+  if(controller||apkActive)return
+  connected=null
+  step(current-1)
+ }
+ function busy(active){
+  $('apkBack').disabled=$('connectApk').disabled=$('chooseFile').disabled=active
+  address.disabled=key.disabled=active
+ }
+ async function verify(auth,signal){
+  const result=await request(auth,'status',{},signal)
+  if(result.repository?.toLowerCase()!==auth.repo)
+   throw new Error('Oturum bu depoyla eşleşmiyor. Depo adını ve Tailscale adresini kontrol et. Eski bir kopya kullanıyorsan GitHub’da Sync fork ile güncelle.')
+ }
+ $('connectApk').onclick=async()=>{
+  if(controller)return
+  controller=new AbortController()
+  const {signal}=controller
+  busy(true)
+  try{
+   const auth=parseConnection()
+   status.textContent='Oturum ve depo doğrulanıyor…'
+   await verify(auth,signal)
+   if(signal.aborted)return
+   connected=auth
+   saved={repo:auth.repo,origin:auth.origin}
+   if(!direct){
+    try{localStorage.setItem('cepview-session-info',JSON.stringify(saved))}catch{}
+   }
+   step(2)
+  }catch(err){
+   if(!signal.aborted)status.textContent=err.message
+  }finally{
+   controller=null
+   busy(false)
+  }
+ }
+ $('chooseFile').onclick=()=>file.click()
  file.onchange=()=>{
   selected=file.files[0]
+  $('fileInfo').hidden=!selected
+  $('sendApk').disabled=true
   if(!selected)return
   $('fileInfo').textContent=selected.name+' · '+(selected.size/1048576).toFixed(1)+' MiB'
   const ok=/\.apk$/i.test(selected.name)&&selected.size>0&&selected.size<=300*1048576
   $('sendApk').disabled=!ok
   status.textContent=ok?'':'En fazla 300 MiB boyutunda bir .apk dosyası seç.'
-  connectionFields()
-  dialog.showModal()
  }
  function cancel(){
   controller?.abort()
+  key.value=file.value=''
+  selected=null
+  if(!apkActive)connected=null
   dialog.close()
  }
  $('cancelApk').onclick=cancel
@@ -108,37 +202,38 @@
   if(id===sequence)setTimeout(()=>showFrame(id),wait)
  }
  $('sendApk').onclick=async()=>{
-  if(controller)return
+  if(controller||!connected||!selected)return
   controller=new AbortController()
-  const signal=controller.signal
+  const {signal}=controller,auth=connected
+  busy(true)
   $('sendApk').disabled=true
   const id=++sequence
+  let starting=false
   try{
-   const auth=parseConnection()
-   status.textContent='Bağlantı doğrulanıyor…'
-   try{await request(auth,'status',{},signal)}catch(err){
-    if(!apkActive){connected=null;connectionFields()}
-    throw err
-   }
-   connected=auth
-   if(pages){
-    try{localStorage.setItem('cepview-runner',auth.origin)}catch{}
-   }
-   key.value=''
-   connectionFields()
+   status.textContent='Oturum yeniden doğrulanıyor…'
+   await verify(auth,signal)
+   if(signal.aborted)return
+   starting=true
    status.textContent='Android hazırlanıyor. İlk açılış birkaç dakika sürebilir.'
    await request(auth,'start',dimensions(),signal)
    status.textContent='APK yükleniyor ve açılıyor…'
    const result=await request(auth,'install',selected,signal)
+   if(signal.aborted)return
+   file.value=''
+   selected=null
    display(true)
    dialog.close()
    notify(result.package+' açıldı')
   }catch(err){
-   if(!signal.aborted)status.textContent=err.message
-   if(!apkActive&&connected)request(connected,'stop').catch(()=>{})
+   if(!signal.aborted){
+    if(!starting&&!apkActive){connected=null;step(1)}
+    status.textContent=err.message
+   }
+   if(!apkActive&&starting)request(auth,'stop').catch(()=>{})
   }finally{
    controller=null
-   $('sendApk').disabled=false
+   busy(false)
+   $('sendApk').disabled=!selected
    if(apkActive)showFrame(id)
   }
  }
@@ -160,6 +255,7 @@
   pointer=null
   display(false)
   request(connected,'stop').catch(err=>notify(err.message))
+  connected=null
  }
  // Limit input to the actual Android image, excluding any letterboxing.
  function point(e){

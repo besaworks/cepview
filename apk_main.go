@@ -24,9 +24,9 @@ import (
 var web embed.FS
 
 type api struct {
-	d              *device
-	secret, origin string
-	lock           sync.Mutex
+	d                          *device
+	secret, origin, repository string
+	lock                       sync.Mutex
 }
 
 func (a *api) serve(w http.ResponseWriter, r *http.Request) {
@@ -36,7 +36,9 @@ func (a *api) serve(w http.ResponseWriter, r *http.Request) {
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("Content-Security-Policy", "default-src 'self'; frame-src https: http:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 	origin := r.Header.Get("Origin")
-	pages := origin == "https://besaworks.github.io" && strings.HasPrefix(r.URL.Path, "/api/")
+	owner, _, _ := strings.Cut(a.repository, "/")
+	ownerPages := "https://" + strings.ToLower(owner) + ".github.io"
+	pages := (origin == "https://besaworks.github.io" || (owner != "" && origin == ownerPages)) && strings.HasPrefix(r.URL.Path, "/api/")
 	if (r.Host != strings.SplitN(a.origin, "://", 2)[1] && !strings.HasPrefix(r.Host, "127.0.0.1:")) || (origin != "" && origin != a.origin && !pages) {
 		http.Error(w, "Geçersiz bağlantı adresi", 403)
 		return
@@ -85,7 +87,7 @@ func (a *api) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	defer a.lock.Unlock()
 	if r.URL.Path == "/api/status" {
-		json.NewEncoder(w).Encode(map[string]any{"ready": a.d.ready(), "package": a.d.pkg, "width": a.d.w, "height": a.d.h, "rotate": a.d.landscape})
+		json.NewEncoder(w).Encode(map[string]any{"repository": a.repository, "ready": a.d.ready(), "package": a.d.pkg, "width": a.d.w, "height": a.d.h, "rotate": a.d.landscape})
 		return
 	}
 	if r.URL.Path == "/api/frame" {
@@ -127,8 +129,20 @@ func (a *api) serve(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"package": a.d.pkg})
 }
 
+// Each personal fork runs its own manually dispatched, owner-only workflow.
+func ownerSession() bool {
+	owner, name, ok := strings.Cut(os.Getenv("GITHUB_REPOSITORY"), "/")
+	return ok && owner != "" && name != "" && !strings.Contains(name, "/") &&
+		os.Getenv("GITHUB_ACTIONS") == "true" &&
+		os.Getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" &&
+		os.Getenv("GITHUB_REF") == "refs/heads/main" &&
+		strings.EqualFold(owner, os.Getenv("GITHUB_REPOSITORY_OWNER")) &&
+		strings.EqualFold(owner, os.Getenv("GITHUB_ACTOR")) &&
+		strings.EqualFold(owner, os.Getenv("GITHUB_TRIGGERING_ACTOR"))
+}
+
 func run() error {
-	if os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("GITHUB_REPOSITORY") != "besaworks/cepview" {
+	if !ownerSession() {
 		return errors.New("Bu çalıştırıcı yalnızca CepView GitHub Actions oturumunda başlatılır.")
 	}
 	public := flag.String("origin", "", "GitHub Actions test oturumunun özel adresi")
@@ -150,7 +164,7 @@ func run() error {
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
-	a := &api{d: &device{sdk: os.Getenv("ANDROID_HOME")}, secret: secret, origin: origin}
+	a := &api{d: &device{sdk: os.Getenv("ANDROID_HOME")}, secret: secret, origin: origin, repository: os.Getenv("GITHUB_REPOSITORY")}
 	srv := &http.Server{Handler: http.HandlerFunc(a.serve), ReadHeaderTimeout: 8 * time.Second, IdleTimeout: 45 * time.Second, ReadTimeout: 5 * time.Minute, BaseContext: func(net.Listener) context.Context { return ctx }}
 	go func() { <-ctx.Done(); srv.Close() }()
 	err = srv.Serve(ln)
