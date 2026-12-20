@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 html,body{overflow:hidden;overscroll-behavior:none}
-html,body,#stage,#screen,button,input,textarea,select,label,dialog{touch-action:manipulation}
+html,body,#stage,#screen,button,textarea,select,label,dialog{touch-action:manipulation}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#f6f6fc;color:#19192e;font:14px Arial,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,nav,label,button,strong,footer,#status,#bar,#address,aside{display:flex;align-items:center;justify-content:center}
 header{background:white;padding:16px 3%;border-bottom:1px solid #dddfea;justify-content:space-between;position:relative}
@@ -39,7 +39,6 @@ form label{color:#86859c;background:#fafaff}
 #url{display:block;flex:1;min-width:0;resize:none;border:none;outline:none;padding:0;margin:0;background:transparent;color:#19192e;caret-color:#6541e7;font:16px/21px Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow-x:hidden;overflow-y:auto}
 #url:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 label:focus-within{outline:2px solid #957cff}
-input{flex:1;min-width:0;font-size:16px;border:none;background:none;outline:none}
 .primary,.primary:hover{margin-top:13px;width:100%;background:#6946ed;color:white;box-shadow:0 6px 16px #6742f52b}
 .primary:hover{background:#5333d0}
 #address,#bar,#gesture{background:#f7f7fa}
@@ -197,54 +196,3 @@ dialog{overflow:auto;overscroll-behavior:contain}
 @media(min-width:851px) and (min-height:551px){
  body:not(.expanded) #stage{inset-inline:calc(3% + 52px)}
 }
-
-#pickApk{color:#5d39d8;border-color:#cfc5ff}
-#apkDialog{width:440px}
-.apkTop{display:flex;justify-content:space-between;align-items:center}
-#apkStep{color:#5d39d8;font-size:12px;font-weight:bold;letter-spacing:.6px}
-#cancelApk{font-size:23px;width:36px;height:36px;border:0;background:#f5f4fc}
-#apkDialog h2{margin:6px 0 0;font-size:22px;outline:none}
-#apkDialog a{font-weight:600;text-underline-offset:3px}
-#apkDialog #apkStatus{font-weight:bold}
-#apkDialog #destination,#apkDialog #repoInfo{background:#f5f4fc;border-radius:10px;padding:10px;color:#403666}
-#chooseFile{width:100%;color:#5d39d8;border:1px dashed #886eee;background:#f5f4fc}
-@media(max-width:380px){#apkDialog{padding:16px}}
-#apkDialog p{font-size:14px;margin:12px 0;overflow-wrap:anywhere}
-#apkDialog label{display:grid;height:auto;gap:6px;justify-content:stretch;border:0;padding:0;margin:12px 0;outline:none}
-#apkDialog input{border:1px solid #dedeea;border-radius:10px;padding:10px;width:100%}
-#apkDialog input:focus{border-color:#6642ed}
-#apkDialog a,#apkDialog #apkStatus{color:#5d39d8}
-#apkDialog #fileInfo{padding:10px 14px;border-radius:12px;background:#f3f0ff;color:#49339a;font-weight:bold}
-.apkButtons{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.apkButtons button:not(#apkBack){background:#6541e7;color:white}
-#apkDialog button:disabled{opacity:.55;cursor:default}
-.apk-mode :is(#address,#bar,#status,#gesture,nav label:nth-child(2),aside:not(#apkActions)){display:none}
-.apk-mode #screen{background:#181820}
-#androidScreen{width:100%;height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-touch-callout:none}
-#apkNotice{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:12px;background:#19192e;color:white;max-width:92%;width:max-content;pointer-events:none}
-#returnWeb{color:#5d39d8}
-@media(max-width:1350px){
- #help span{display:none}
- #help{padding:0;width:36px}
-}
-@media(max-width:1070px){
- #expand{font-size:0;gap:0;padding:0;width:36px}
- #pickApk{height:34px;font-size:13px;padding:0 10px;gap:6px}
- nav label{width:155px}
- nav label:first-child{width:200px}
-}
-@media(max-width:850px),(max-height:550px){
- nav label,nav label:first-child{width:0;min-width:0}
- #returnWeb{height:36px}
-}
-@media(max-width:380px),(max-height:510px) and (orientation:landscape){
- .tools{gap:4px}
- #pickApk i{display:none}
-}
-.accountLine,#gistCode{display:flex;gap:10px;align-items:center;justify-content:space-between}
-#githubName{overflow-wrap:anywhere}
-#gistCode,#apkDialog #foundRepo{padding:12px;border-radius:12px;background:#f3f0ff;color:#49339a}
-#githubCode{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font:14px/1.45 monospace}
-#checkGithub,#retryRepo{width:100%;color:white;background:#6541e7}
-#copyCode,#switchGithub{padding:0 10px;font-size:13px}
-@media(max-width:380px){#gistCode,.accountLine{flex-direction:column;align-items:stretch}}

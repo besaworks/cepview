@@ -8,17 +8,14 @@
 <link rel="icon" href="192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>CepView</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <header>
 <strong><img src="192.png" width="36" alt="">CepView</strong>
 <nav>
 <label><i data-i="phone"></i><select id="device" aria-label="Telefon veya tablet"></select></label>
 <label><span id="badge"></span><select id="browser" aria-label="Tarayıcı"></select></label>
-<button id="returnWeb" hidden>Web’e dön</button>
 </nav>
 <div class="tools">
-<button id="pickApk" title="APK seç"><i data-i="apk"></i>APK seç</button>
-<input type="file" hidden id="apkFile" accept=".apk,application/vnd.android.package-archive">
 <button id="expand" title="Tam ekran" aria-label="Tam ekran"><i data-i="expand"></i>Tam ekran</button>
 <button id="help" aria-label="Uygulamayı kur" title="Uygulamayı kur"><i data-i="install"></i><span>Uygulamayı kur</span></button>
 </div>
@@ -34,8 +31,6 @@
 <div id="status">9:41<b></b><svg width="72" height="16" viewBox="0 0 72 16" fill="currentColor"><path d="M0 14v-4h3v4zm5 0V7h3v7zm5 0V4h3v10zm5 0V1h3v13zM23 5Q32 -3 41 5L32 15Z"/><rect x="47" y="2" width="22" height="12" rx="3" stroke="currentColor" fill="none"/><rect x="49" y="4" width="18" height="8" rx="1"/><path d="M71 6v4" stroke="currentColor"/></svg></div>
 <div id="address"><button data-action="back" title="Geri" aria-label="Geri"><i data-i="back"></i></button><button data-action="forward" title="İleri" aria-label="İleri"><i data-i="forward"></i></button><button data-action="home" title="Ana ekran"><i data-i="home"></i></button><span id="host"></span><button data-action="reload" title="Yenile"><i data-i="reload"></i></button></div>
 <div id="screen">
-<img id="androidScreen" hidden draggable="false" alt="Android ekranı">
-
 <div id="startArea">
 <form id="form">
 <svg viewBox="0 0 320 170" width="100%" aria-hidden="true">
@@ -61,13 +56,6 @@
 </div>
 </section>
 <aside></aside>
-<aside id="apkActions" hidden>
-<button data-apk="back" title="Geri" aria-label="Geri"><i data-i="back"></i></button>
-<button data-apk="home" title="Android ana ekranı" aria-label="Android ana ekranı"><i data-i="home"></i></button>
-<button data-apk="launch" title="Uygulamayı aç" aria-label="Uygulamayı aç"><i data-i="reload"></i></button>
-<button data-apk="rotate" title="Döndür" aria-label="Döndür"><i data-i="rotate"></i></button>
-</aside>
-<div id="apkNotice" hidden role="status"></div>
 <button id="shrink" hidden aria-label="Tam ekrandan çık" title="Tam ekrandan çık"><i data-i="shrink"></i></button>
 </main>
 <footer></footer>
@@ -77,56 +65,5 @@
 <p>Kurulum için HTTPS kullan. Çevrimdışı yalnızca uygulama arayüzü çalışır.</p>
 <p><b>Site görünmüyor mu?</b><br>Bazı siteler gömülmeyi engeller. Kendi sitende CSP frame-ancestors ve X-Frame-Options ayarlarını kontrol et. HTTPS içinde HTTP engellenebilir.</p>
 <p>Ölçüler yaklaşık CSS piksel değerleridir. Tarayıcı motoru, piksel yoğunluğu ve dokunmatik özellikler kullandığın cihaza bağlıdır. Adres çubuğu ilk girilen adresi gösterir.</p></dialog>
-<dialog id="apkDialog" aria-labelledby="apkTitle">
-<div class="apkTop"><span id="apkStep"></span><button id="cancelApk" aria-label="Kapat">×</button></div>
-<h2 id="apkTitle" tabindex="-1" autofocus></h2>
-<div id="githubStep">
-<div id="githubLogin">
-<p>GitHub’da oturum açıp hesabını bir kez doğrula. CepView bu cihazda hesabını hatırlar ve deponu bulur.</p>
-<div id="gistCode"><code id="githubCode"></code><button id="copyCode">Kodu kopyala</button></div>
-<p><a id="openGist" href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">GitHub Gist’e giriş yap</a>. Yeni bir Gist’in içerik alanına yalnızca bu kodu yapıştır. <b>Create secret gist</b> ile kaydet.</p>
-<label>Gist bağlantın<input id="gistLink" type="url" placeholder="https://gist.github.com/…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-<button id="checkGithub">Hesabımı doğrula</button>
-<p>Kod 10 dakika geçerli. Doğrulamadan sonra Gist’i silebilirsin.</p>
-</div>
-<div id="githubAccount" hidden>
-<div class="accountLine"><b id="githubName"></b><button id="switchGithub">Hesabı değiştir</button></div>
-<div id="actionsHint" hidden>
-<p id="foundRepo"></p>
-<p><a id="enableActions" target="_blank" rel="noopener noreferrer">Depomda Actions’ı aç</a><br>GitHub isterse <b>Enable workflows</b> ile etkinleştir.</p>
-</div>
-<div id="forkHint" hidden>
-<p>Bu hesapta CepView kopyası bulunamadı. Kişisel hesabını seçip <b>Create fork</b> düğmesine bas. Ardından buraya dönüp tekrar kontrol et.</p>
-<p><a href="https://github.com/besaworks/cepview/fork" target="_blank" rel="noopener noreferrer">CepView’ı hesabıma kopyala</a></p>
-</div>
-<button id="retryRepo" hidden>Tekrar kontrol et</button>
-</div>
-<p>GitHub parolanı veya erişim belirtecini buraya girme. Test süresi kendi GitHub hesabına yazılır.</p>
-</div>
-<div id="networkStep" hidden>
-<p id="repoInfo"></p>
-<p><a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale’i kur ve bağlan</a>. İlk kullanımda rehberdeki özel ağ ayarlarını yap ve <a id="repoSecrets" target="_blank" rel="noopener noreferrer">depona üç gizli anahtarı ekle</a>.</p>
-<p><a id="startTest" target="_blank" rel="noopener noreferrer">Kendi test oturumumu başlat</a><br>GitHub’da <b>Run workflow</b> ile main dalını ve süreyi seç. Hazır olunca <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Tailscale cihazlarından</a> cepview-test adresini kopyala.</p>
-<label>Test makinesinin DNS adı<input id="endpoint" placeholder="cepview-test.ornek.ts.net" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-<label>Bağlantı anahtarın (CEPVIEW_KEY)<input type="password" id="pairKey" autocomplete="off"></label>
-<p>Yalnızca kendi Tailscale adresini kullan. Anahtar bu cihazda kaydedilmez.</p>
-</div>
-<div id="uploadStep" hidden>
-<p id="destination"></p>
-<button id="chooseFile">APK dosyası seç</button>
-<p id="fileInfo" hidden></p>
-<p>En fazla 300 MiB. Yalnızca güvendiğin APK’ları yükle. Dosya doğrudan kendi geçici Android emülatörüne gönderilir.</p>
-</div>
-<a id="installGuide" href="https://github.com/besaworks/cepview/blob/main/APK.md" target="_blank" rel="noopener noreferrer">Kurulum rehberi</a>
-<p id="apkStatus" role="status"></p>
-<div class="apkButtons">
-<button id="apkBack">Geri</button>
-<button id="nextApk" hidden>Tailscale’e geç</button>
-<button id="connectApk" hidden>Bağlantıyı doğrula</button>
-<button id="sendApk" hidden disabled>Yükle ve aç</button>
-</div>
-</dialog>
-<script src="app.js?v=14"></script>
-<script src="github.js?v=14"></script>
-<script src="apk.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </html>
