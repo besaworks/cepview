@@ -2,10 +2,14 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestAuth(t *testing.T) {
@@ -49,4 +53,49 @@ func TestInput(t *testing.T) {
 	if _, err := d.frame(httptest.NewRequest(http.MethodPost, "/", nil).Context()); err == nil {
 		t.Fatal("no preview before boot")
 	}
+}
+
+func TestEmulator(t *testing.T) {
+	path := os.Getenv("CEPV_TEST_APK")
+	if path == "" {
+		t.Skip("Requires the GitHub Actions emulator check")
+	}
+	apk, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer apk.Close()
+	ctx := context.Background()
+	d := device{sdk: os.Getenv("ANDROID_HOME")}
+	defer d.stop()
+	if err = d.start(ctx, action{W: 375, H: 667}); err != nil {
+		t.Fatal(err)
+	}
+	if err = d.install(ctx, apk); err != nil {
+		t.Fatal(err)
+	}
+	waitForColor := func(green bool) {
+		t.Helper()
+		for i := 0; i < 20; i++ {
+			time.Sleep(500 * time.Millisecond)
+			data, err := d.frame(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			img, err := png.Decode(bytes.NewReader(data))
+			if err != nil {
+				t.Fatal(err)
+			}
+			r, g, _, _ := img.At(187, 333).RGBA()
+			if (green && g > r+25000) || (!green && r > g+25000) {
+				return
+			}
+		}
+		t.Fatal("Expected test screen not seen")
+	}
+	waitForColor(false)
+	if err = d.act(ctx, action{Op: "tap", X: 187, Y: 333}); err != nil {
+		t.Fatal(err)
+	}
+	waitForColor(true)
 }

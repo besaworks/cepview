@@ -5,10 +5,6 @@
  const pages=location.hostname==='besaworks.github.io'
  let connected=null,selected=null,controller=null,previousImage='',sequence=0
  let chain=Promise.resolve(),pointer=null,noticeTimer
- if(!pages&&/^#[\w-]{43}$/.test(location.hash)){
-  connected={origin:location.origin,key:location.hash.slice(1)}
-  history.replaceState(null,'',location.pathname)
- }
  address.value=pages?'':location.origin
  if(pages){
   try{address.value=localStorage.getItem('cepview-runner')||''}catch{}
@@ -29,7 +25,7 @@
     body:binary?payload:JSON.stringify(payload||{})
    }).catch(err=>{
     if(err.name==='AbortError')throw err
-    throw new Error('Çalıştırıcıya ulaşılamadı. Adresi, özel ağ bağlantısını ve bilgisayarın açık olduğunu kontrol et.')
+    throw new Error('GitHub test makinesine ulaşılamadı. Oturum süresini, Tailscale bağlantını ve adresi kontrol et.')
    })
    if(!resp.ok)throw new Error((await resp.text()).slice(0,450))
    return route==='frame'?resp.blob():resp.json()
@@ -44,21 +40,16 @@
  }
  function parseConnection(){
   if(connected)return connected
+  const raw=address.value.trim()
   let url
-  try{url=new URL(address.value.trim())}catch{throw new Error('Çalıştırıcının bağlantı adresini gir.')}
-  if(url.pathname!=='/'||url.search||url.username||url.password||
-     !(url.protocol==='https:'||url.protocol==='http:'&&url.hostname==='127.0.0.1')){
-   throw new Error('HTTPS sunucu adresini veya Windows çalıştırıcısının yerel adresini gir.')
+  try{url=new URL(raw.includes('://')?raw:'https://'+raw)}catch{throw new Error('GitHub test makinesinin DNS adını gir.')}
+  if(!/^cepview-test(-[0-9]+)?[.][a-z0-9.-]+[.]ts[.]net$/.test(url.hostname)||
+     url.protocol!=='https:'||url.port||url.username||url.password||url.pathname!=='/'||url.search||url.hash){
+   throw new Error('Tailscale’deki cepview-test makinesinin tam DNS adını gir.')
   }
-  const secret=url.hash.slice(1)||key.value.trim()
-  if(!secret)throw new Error('Bağlantı anahtarı gerekli.')
+  const secret=key.value.trim()
+  if(secret.length<32)throw new Error('GitHub’da CEPVIEW_KEY olarak kaydettiğin anahtarı gir.')
   return {origin:url.origin,key:secret}
- }
- address.oninput=()=>{
-  try{
-   const url=new URL(address.value)
-   if(url.hash){key.value=url.hash.slice(1);address.value=url.origin}
-  }catch{}
  }
  function connectionFields(){
   $('connectFields').hidden=!!connected

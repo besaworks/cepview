@@ -12,7 +12,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -34,23 +33,8 @@ type action struct {
 	Rotate                       bool
 }
 
-func sdkPath() string {
-	for _, key := range []string{"ANDROID_HOME", "ANDROID_SDK_ROOT"} {
-		if root := os.Getenv(key); root != "" {
-			return root
-		}
-	}
-	if runtime.GOOS == "windows" {
-		return filepath.Join(os.Getenv("LOCALAPPDATA"), "Android", "Sdk")
-	}
-	home, _ := os.UserHomeDir()
-	return filepath.Join(home, "Android", "Sdk")
-}
 func (d *device) tool(name string) string {
-	if runtime.GOOS == "windows" {
-		name += ".exe"
-	}
-	return filepath.Join(d.sdk, filepath.FromSlash(name))
+	return filepath.Join(d.sdk, name)
 }
 func command(ctx context.Context, limit time.Duration, tool string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, limit)

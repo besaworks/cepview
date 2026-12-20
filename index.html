@@ -8,7 +8,7 @@
 <link rel="icon" href="192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>CepView</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <header>
 <strong><img src="192.png" width="36" alt="">CepView</strong>
 <nav>
@@ -82,17 +82,17 @@
 <p id="fileInfo"></p>
 <div id="connectFields">
 <a id="startTest" href="https://github.com/besaworks/cepview/actions/workflows/cepview-apk.yml" target="_blank" rel="noopener noreferrer">GitHub’da test oturumu başlat ↗</a>
-<p>PC kapalıysa Tailscale’i aç ve GitHub’da “Run workflow” seç. Oturum hazır olunca cepview-test cihazının HTTPS adresini kullan.</p>
-<label>Çalıştırıcı adresi<input id="endpoint" placeholder="https://bilgisayar.ornek.ts.net" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<p>Tailscale’i aç. GitHub’da Run workflow ile 10, 20 veya 30 dakikalık test başlat. Oturum hazır olunca aşağıdaki bilgileri gir.</p>
+<label>GitHub test makinesi<input id="endpoint" placeholder="cepview-test.ornek.ts.net" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <label>Bağlantı anahtarı<input type="password" id="pairKey" autocomplete="off"></label>
-<p>Windows bağlantısını # işareti ve anahtarla birlikte adres alanına yapıştırabilirsin.</p>
+<p>GitHub Actions için kaydettiğin CEPVIEW_KEY parolasını kullan.</p>
 </div>
 <p id="destination"></p>
-<p>Yalnızca güvendiğin APK’ları kullan. APK seçtiğin çalıştırıcıya gönderilir. Apple modellerinde yalnızca ekran boyutu uygulanır.</p>
+<p>Yalnızca güvendiğin APK’ları kullan. APK doğrudan GitHub’daki geçici Android emülatörüne gönderilir. Apple modellerinde yalnızca ekran boyutu uygulanır.</p>
 <a id="installGuide" href="https://github.com/besaworks/cepview/blob/main/APK.md" target="_blank" rel="noopener noreferrer">İlk kurulum ve bağlantı rehberi ↗</a>
 <p id="apkStatus" role="status"></p>
 <div class="apkButtons"><button id="cancelApk">Vazgeç</button><button id="sendApk">Yükle ve aç</button></div>
 </dialog>
-<script src="app.js?v=11"></script>
-<script src="apk.js?v=11"></script>
+<script src="app.js?v=12"></script>
+<script src="apk.js?v=12"></script>
 </html>
