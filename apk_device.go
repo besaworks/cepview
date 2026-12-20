@@ -107,13 +107,6 @@ func (d *device) start(ctx context.Context, a action) error {
 			}
 		}
 		emu := d.tool("emulator/emulator")
-		list, err := command(ctx, 10*time.Second, emu, "-list-avds")
-		if err != nil {
-			return err
-		}
-		if !strings.Contains("\n"+strings.ReplaceAll(string(list), "\r", "")+"\n", "\n"+avd+"\n") {
-			return errors.New("CepView35 sanal cihazı bulunamadı. Kurulumu tamamla.")
-		}
 		// Only use the dedicated instance launched by this process.
 		for _, port := range []string{"5582", "5583"} {
 			listener, err := net.Listen("tcp", "127.0.0.1:"+port)
@@ -124,6 +117,7 @@ func (d *device) start(ctx context.Context, a action) error {
 		}
 		cmd := exec.Command(emu, "-avd", avd, "-port", "5582", "-read-only", "-no-snapshot", "-no-window", "-no-audio", "-no-boot-anim", "-gpu", "software")
 		cmd.Stderr = os.Stderr
+		cmd.Stdout = os.Stdout
 		if err := cmd.Start(); err != nil {
 			return err
 		}
