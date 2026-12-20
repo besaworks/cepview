@@ -1,0 +1,84 @@
+name: CepView APK testi
+run-name: CepView • ${{ inputs.minutes }} dakika
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Canlı test süresi (dakika)
+        type: choice
+        options: ['10', '20', '30']
+        default: '10'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: cepview-live
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Bağlantı ayarlarını kontrol et
+        env:
+          TS_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          KEY: ${{ secrets.CEPVIEW_KEY }}
+        run: |
+          if [[ -z "$TS_ID" || -z "$TS_SECRET" || ${#KEY} -lt 32 ]]; then
+            echo "::error::APK.md içindeki üç GitHub Actions sırrını ayarla."
+            exit 1
+          fi
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: CepView'ı derle ve denetle
+        run: |
+          go test ./...
+          go build -trimpath -o "$RUNNER_TEMP/cepview" .
+      - name: Android emülatörünü hazırla
+        run: |
+          test -c /dev/kvm
+          sudo chown "$(id -u)" /dev/kvm
+          bash apk-tools/setup.sh
+      - name: Özel ağa katıl
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:cepview-test
+          hostname: cepview-test
+          use-cache: 'false'
+          log-mode: quiet
+      - name: Özel Android test bağlantısını aç
+        env:
+          CEPVIEW_KEY: ${{ secrets.CEPVIEW_KEY }}
+        run: |
+          host=$(tailscale status --json | jq -er '.Self.DNSName | rtrimstr(".")')
+          echo "::add-mask::$host"
+          origin="https://$host"
+          echo "CEPV_ORIGIN=$origin" >> "$GITHUB_ENV"
+          nohup "$RUNNER_TEMP/cepview" -origin "$origin" >"$RUNNER_TEMP/cepview.log" 2>&1 < /dev/null &
+          echo "$!" > "$RUNNER_TEMP/cepview.pid"
+          curl -fsS --retry 4 --retry-connrefused -H "Host: $host" http://127.0.0.1:8765/ -o /dev/null
+          unset CEPVIEW_KEY
+          timeout 45 sudo tailscale serve --bg --https=443 http://127.0.0.1:8765 >/dev/null
+      - name: Telefonundan canlı APK testi yap
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          case "$MINUTES" in 10|20|30) ;; *) exit 1 ;; esac
+          echo "Hazır. Tailscale üzerinden cepview-test cihazının HTTPS adresini aç."
+          until_time=$((SECONDS + 60 * MINUTES))
+          while (( SECONDS < until_time )); do
+            curl -fsS --max-time 5 -H "Host: ${CEPV_ORIGIN#https://}" http://127.0.0.1:8765/ -o /dev/null
+            sleep 10
+          done
+      - name: Test makinesini kapat
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/cepview.pid"; then
+            sudo tailscale serve --https=443 off >/dev/null 2>&1 || true
+            kill -INT "$(cat "$RUNNER_TEMP/cepview.pid")" || true
+          fi
