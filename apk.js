@@ -2,7 +2,8 @@
 ;(()=>{
  const dialog=$('apkDialog'), screen=$('androidScreen'), file=$('apkFile')
  const address=$('endpoint'),key=$('pairKey'),status=$('apkStatus')
- const repo=$('apkRepo'),direct=location.hostname.endsWith('.ts.net')
+ let account=null,checking=null,slug=''
+ const direct=location.hostname.endsWith('.ts.net')
  let saved={},current=0
  let connected=null,selected=null,controller=null,previousImage='',sequence=0
  let chain=Promise.resolve(),pointer=null,noticeTimer
@@ -11,7 +12,6 @@
   address.readOnly=true
  }else{
   try{saved=JSON.parse(localStorage.getItem('cepview-session-info'))||{}}catch{}
-  repo.value=saved.repo||''
  }
  function notify(message){
   clearTimeout(noticeTimer)
@@ -52,31 +52,139 @@
   }
   const secret=key.value.trim()
   if(secret.length<32)throw new Error('GitHub’da CEPVIEW_KEY olarak kaydettiğin anahtarı gir.')
-  return {origin:url.origin,key:secret,repo:repository()}
+  return {origin:url.origin,key:secret,repo:slug}
  }
- function repository(){
-  const raw=repo.value.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'')
-  const [owner,name='cepview',extra]=raw.split('/')
-  if(extra!==undefined||!/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(owner)||
-     !/^[a-z0-9_.-]{1,100}$/i.test(name)||name==='.'||name==='..')return ''
-  return (owner+'/'+name).toLowerCase()
+ // Remember only a navigation preference. It grants no GitHub or emulator access.
+ const accountKey='cepview-github-account',challengeKey='cepview-github-challenge'
+ let challenge
+ try{
+  const user=JSON.parse(localStorage.getItem(accountKey))
+  if(Number.isSafeInteger(user?.id)&&typeof user.login==='string')account=user
+ }catch{}
+ function prepareCode(){
+  if(!challenge){
+   try{challenge=JSON.parse(sessionStorage.getItem(challengeKey))}catch{}
+  }
+  if(!challenge||Date.now()>=challenge.expires){
+   const random=crypto.getRandomValues(new Uint8Array(16))
+   const code='cepview-'+Array.from(random,v=>v.toString(16).padStart(2,'0')).join('')
+   challenge={code,expires:Date.now()+600000}
+   try{sessionStorage.setItem(challengeKey,JSON.stringify(challenge))}catch{}
+   $('gistLink').value=''
+   $('copyCode').textContent='Kodu kopyala'
+  }
+  $('githubCode').textContent=challenge.code
  }
- function repoLinks(){
-  const slug=repository()
+ $('copyCode').onclick=async()=>{
+  prepareCode()
+  try{
+   await navigator.clipboard.writeText(challenge.code)
+   $('copyCode').textContent='Kopyalandı'
+   status.textContent=''
+  }catch{
+   status.textContent='Koda basılı tutup tamamını kopyala.'
+  }
+ }
+ async function login(signal){
+  const proof=challenge
+  if(Date.now()>=proof.expires){
+   prepareCode()
+   throw new Error('Kodun süresi doldu. Yeni kodla Gist’i güncelle.')
+  }
+  const user=await github.verifyGist($('gistLink').value,proof,signal)
+  if(!signal.aborted){
+   challenge=null
+   $('gistLink').value=$('githubCode').textContent=''
+   try{
+    sessionStorage.removeItem(challengeKey)
+    localStorage.setItem(accountKey,JSON.stringify(user))
+   }catch{}
+  }
+  return user
+ }
+ function logout(){
+  challenge=null
+  try{
+   localStorage.removeItem(accountKey)
+   sessionStorage.removeItem(challengeKey)
+  }catch{}
+ }
+ function setRepo(result){
+  slug=result?.full_name?.toLowerCase()||''
   $('actionsHint').hidden=!slug
+  $('nextApk').hidden=current!==0||!slug
   if(!slug)return
   const base='https://github.com/'+slug
   $('enableActions').href=base+'/actions'
   $('repoSecrets').href=base+'/settings/secrets/actions'
   $('startTest').href=base+'/actions/workflows/cepview-apk.yml'
   $('repoInfo').textContent='GitHub Actions · '+slug
+  $('foundRepo').textContent=(slug==='besaworks/cepview'?'Ana depon':'Kopyan')+' · '+slug
+ }
+ function accountUI(){
+  if(!account)prepareCode()
+  $('githubLogin').hidden=!!account
+  $('githubAccount').hidden=!account
+  $('githubName').textContent=account?'@'+account.login:''
+  $('forkHint').hidden=$('retryRepo').hidden=true
+  setRepo(null)
+ }
+ async function checkAccount(){
+  if(checking)return
+  const job=new AbortController()
+  checking=job
+  const timer=setTimeout(()=>job.abort(),25000)
+  $('checkGithub').disabled=true
+  $('retryRepo').hidden=$('forkHint').hidden=true
+  status.textContent='GitHub hesabın kontrol ediliyor…'
+  try{
+   if(!account){
+    const user=await login(job.signal)
+    job.signal.throwIfAborted()
+    account=user
+    accountUI()
+   }
+   status.textContent='CepView depon aranıyor…'
+   const result=await github.findRepo(account,job.signal)
+   job.signal.throwIfAborted()
+   status.textContent=''
+   if(result)setRepo(result)
+   else $('forkHint').hidden=$('retryRepo').hidden=false
+  }catch(e){
+   if(checking!==job)return
+   status.textContent=job.signal.aborted?'GitHub zamanında yanıt vermedi. Tekrar dene.':e.message
+   $('retryRepo').hidden=!account
+  }finally{
+   clearTimeout(timer)
+   if(checking===job){
+    checking=null
+    $('checkGithub').disabled=false
+   }
+  }
+ }
+ function abortCheck(){
+  checking?.abort()
+  checking=null
+  $('checkGithub').disabled=false
+ }
+ $('checkGithub').onclick=$('retryRepo').onclick=checkAccount
+ $('switchGithub').onclick=()=>{
+  abortCheck()
+  account=null
+  saved={}
+  if(!direct)address.value=''
+  try{localStorage.removeItem('cepview-session-info')}catch{}
+  logout()
+  status.textContent=''
+  accountUI()
  }
  function step(n){
   current=n
-  const titles=['GitHub Actions’ı hazırla','Tailscale ile bağlan','APK yükle']
+  const titles=['GitHub hesabın','Tailscale ile bağlan','APK yükle']
   $('apkStep').textContent='ANDROID TESTİ  ·  '+(n+1)+' / 3'
   $('apkTitle').textContent=titles[n]
-  $('githubStep').hidden=$('nextApk').hidden=n!==0
+  $('githubStep').hidden=n!==0
+  $('nextApk').hidden=n!==0||!slug
   $('networkStep').hidden=$('connectApk').hidden=n!==1
   $('uploadStep').hidden=$('sendApk').hidden=n!==2
   $('apkBack').hidden=n===0||apkActive
@@ -91,21 +199,16 @@
   $('apkTitle').focus({preventScroll:true})
   dialog.scrollTop=0
  }
- repo.oninput=()=>{status.textContent='';repoLinks()}
  $('pickApk').onclick=()=>{
   if(controller)return
-  repoLinks()
   step(connected?2:0)
+  if(!connected){
+   accountUI()
+   if(account)checkAccount()
+  }
  }
  $('nextApk').onclick=()=>{
-  const slug=repository()
-  if(!slug){
-   status.textContent='Kullanıcı adını veya kullanıcı/depo biçiminde GitHub deponu gir.'
-   repo.focus()
-   return
-  }
-  repo.value=slug
-  repoLinks()
+  if(!slug)return
   if(!direct)address.value=slug===saved.repo?saved.origin:''
   step(1)
  }
@@ -158,7 +261,9 @@
   status.textContent=ok?'':'En fazla 300 MiB boyutunda bir .apk dosyası seç.'
  }
  function cancel(){
+  abortCheck()
   controller?.abort()
+  $('gistLink').value=''
   key.value=file.value=''
   selected=null
   if(!apkActive)connected=null

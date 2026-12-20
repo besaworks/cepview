@@ -4,9 +4,13 @@
 
 ### 1. GitHub Actions’ı kendi hesabında hazırla
 
-1. [CepView’ı kişisel hesabına kopyala](https://github.com/besaworks/cepview/fork). **Create fork** düğmesine bas. Zaten kendi depon varsa bu adımı atla. Eski bir kopyada **Sync fork** ile güncellemeleri inceleyip al. Kendi GitHub Pages siteni yayımlamana gerek yok.
-2. CepView’da **APK seç** düğmesine bas. GitHub kullanıcı adını gir. Deponun adını değiştirdiysen tam adresi veya `kullanici/depo` biçimini kullan. CepView bu bilgiyle kendi deponun bağlantılarını oluşturur. GitHub oturumu ve yetkilendirme GitHub’da kalır.
-3. **Depomda Actions’ı aç** bağlantısına dokun. Kopyalarda iş akışları kapalı olabilir. Çalıştıracağın kodu incele ve GitHub isterse **I understand my workflows, go ahead and enable them** ile etkinleştir. CepView’a dönüp **Tailscale’e geç** düğmesine bas.
+1. CepView’da **APK seç** düğmesine bas. İlk kullanımda **Kodu kopyala** düğmesine dokun ve [GitHub Gist](https://gist.github.com/) sayfasına kendi GitHub hesabınla giriş yap.
+2. Yeni Gist’in içerik alanına yalnızca kopyaladığın kodu yapıştır. **Create secret gist** ile kaydet ve oluşturulan sayfanın adresini kopyala. Bağlantıyı bilen herkes içeriği okuyabilir. Buraya hiçbir parola, anahtar veya kişisel veri ekleme.
+3. CepView’a dön, adresi **Gist bağlantın** alanına yapıştır ve **Hesabımı doğrula** düğmesine bas. Kod 10 dakika geçerlidir. Doğrulama bitince Gist’i silebilirsin.
+4. CepView ana depoyu veya hesabındaki mevcut kopyayı otomatik seçer. Yalnızca kopyan yoksa **CepView’ı hesabıma kopyala** bağlantısı görünür. GitHub’da kişisel hesabını seç, **Create fork** ile kopyala ve geri dönüp **Tekrar kontrol et** düğmesine dokun. Eski bir kopyada **Sync fork** ile güncellemeleri inceleyip al. Kendi GitHub Pages siteni yayımlamana gerek yok.
+5. **Depomda Actions’ı aç** bağlantısına dokun. Kopyalarda iş akışları kapalı olabilir. Çalıştıracağın kodu incele ve GitHub isterse **I understand my workflows, go ahead and enable them** ile etkinleştir. CepView’a dönüp **Tailscale’e geç** düğmesine bas.
+
+GitHub Pages tarayıcındaki GitHub oturumunu okuyamaz. Bu nedenle ilk eşleştirme, Gist içeriğini ve sahibini GitHub API üzerinden kontrol eder. CepView, sonraki ziyaretlerde deponu bulmak için bu tarayıcıda yalnızca GitHub kullanıcı adını ve hesap numaranı hatırlar. Gist bağlantını saklamaz. **Hesabı değiştir** ile bu seçimi silebilirsin. Bu işlem GitHub’da oturum açma veya Actions başlatma yetkisi vermez.
 
 İş akışını yalnızca kişisel deponun sahibi `main` dalında elle başlatabilir. Kuruluş depoları desteklenmez. APK, GitHub’ın senin depon için ayırdığı geçici Ubuntu makinesinde çalışır. Özel anahtarlar diğer kopyalara aktarılmaz. Her test kendi hesabının GitHub Actions kullanımına dahildir. Hesap ve depo türüne göre kota veya ücret uygulanabilir. [GitHub ücretleri](https://docs.github.com/en/billing/concepts/product-billing/github-actions) ve [Tailscale planları](https://tailscale.com/pricing) güncel koşulları gösterir. Yalnızca projeyle ilgili kısa geliştirme ve test oturumları için kullan.
 

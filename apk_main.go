@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-//go:embed index.html style.css app.js apk.js *.png sw.js manifest.webmanifest
+//go:embed index.html style.css app.js github.js apk.js *.png sw.js manifest.webmanifest
 var web embed.FS
 
 type api struct {
@@ -34,7 +34,7 @@ func (a *api) serve(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Cache-Control", "no-store")
 	h.Set("Referrer-Policy", "no-referrer")
-	h.Set("Content-Security-Policy", "default-src 'self'; frame-src https: http:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+	h.Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://api.github.com; frame-src https: http:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 	origin := r.Header.Get("Origin")
 	owner, _, _ := strings.Cut(a.repository, "/")
 	ownerPages := "https://" + strings.ToLower(owner) + ".github.io"

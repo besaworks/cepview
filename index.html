@@ -8,7 +8,7 @@
 <link rel="icon" href="192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>CepView</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <header>
 <strong><img src="192.png" width="36" alt="">CepView</strong>
 <nav>
@@ -50,7 +50,7 @@
 </svg>
 <h1>Siteyi önizle</h1>
 <p>Web siteni farklı ekranlarda<br>test etmek için bir bağlantı gir.</p>
-<label><i data-i="link"></i><input id="url" inputmode="url" required placeholder="ornek.github.io/" aria-label="Site adresi" autocapitalize="off" spellcheck="false"></label>
+<label><i data-i="link"></i><textarea id="url" rows="1" inputmode="url" enterkeyhint="go" required placeholder="ornek.github.io/" aria-label="Site adresi" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
 <button class="primary">Önizlemeyi başlat <i data-i="arrow"></i></button>
 </form>
 </div>
@@ -81,10 +81,26 @@
 <div class="apkTop"><span id="apkStep"></span><button id="cancelApk" aria-label="Kapat">×</button></div>
 <h2 id="apkTitle" tabindex="-1" autofocus></h2>
 <div id="githubStep">
-<p>APK’n kendi depondaki GitHub Actions oturumunda çalışır. Önce deponu hazırla, sonra Tailscale ile kendi özel ağına bağlan.</p>
-<p><a href="https://github.com/besaworks/cepview/fork" target="_blank" rel="noopener noreferrer">CepView’ı hesabıma kopyala</a><br>Kişisel hesabını seç ve <b>Create fork</b> ile kopyala. Zaten bir kopyan varsa doğrudan aşağıya gir.</p>
-<label>GitHub kullanıcı adın veya depon<input id="apkRepo" placeholder="kullanici/cepview" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-<p id="actionsHint" hidden><a id="enableActions" target="_blank" rel="noopener noreferrer">Depomda Actions’ı aç</a><br>İstenirse <b>Enable workflows</b> ile etkinleştir.</p>
+<div id="githubLogin">
+<p>GitHub’da oturum açıp hesabını bir kez doğrula. CepView bu cihazda hesabını hatırlar ve deponu bulur.</p>
+<div id="gistCode"><code id="githubCode"></code><button id="copyCode">Kodu kopyala</button></div>
+<p><a id="openGist" href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">GitHub Gist’e giriş yap</a>. Yeni bir Gist’in içerik alanına yalnızca bu kodu yapıştır. <b>Create secret gist</b> ile kaydet.</p>
+<label>Gist bağlantın<input id="gistLink" type="url" placeholder="https://gist.github.com/…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<button id="checkGithub">Hesabımı doğrula</button>
+<p>Kod 10 dakika geçerli. Doğrulamadan sonra Gist’i silebilirsin.</p>
+</div>
+<div id="githubAccount" hidden>
+<div class="accountLine"><b id="githubName"></b><button id="switchGithub">Hesabı değiştir</button></div>
+<div id="actionsHint" hidden>
+<p id="foundRepo"></p>
+<p><a id="enableActions" target="_blank" rel="noopener noreferrer">Depomda Actions’ı aç</a><br>GitHub isterse <b>Enable workflows</b> ile etkinleştir.</p>
+</div>
+<div id="forkHint" hidden>
+<p>Bu hesapta CepView kopyası bulunamadı. Kişisel hesabını seçip <b>Create fork</b> düğmesine bas. Ardından buraya dönüp tekrar kontrol et.</p>
+<p><a href="https://github.com/besaworks/cepview/fork" target="_blank" rel="noopener noreferrer">CepView’ı hesabıma kopyala</a></p>
+</div>
+<button id="retryRepo" hidden>Tekrar kontrol et</button>
+</div>
 <p>GitHub parolanı veya erişim belirtecini buraya girme. Test süresi kendi GitHub hesabına yazılır.</p>
 </div>
 <div id="networkStep" hidden>
@@ -105,11 +121,12 @@
 <p id="apkStatus" role="status"></p>
 <div class="apkButtons">
 <button id="apkBack">Geri</button>
-<button id="nextApk">Tailscale’e geç</button>
+<button id="nextApk" hidden>Tailscale’e geç</button>
 <button id="connectApk" hidden>Bağlantıyı doğrula</button>
 <button id="sendApk" hidden disabled>Yükle ve aç</button>
 </div>
 </dialog>
-<script src="app.js?v=13"></script>
-<script src="apk.js?v=13"></script>
+<script src="app.js?v=14"></script>
+<script src="github.js?v=14"></script>
+<script src="apk.js?v=14"></script>
 </html>

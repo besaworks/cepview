@@ -220,7 +220,40 @@ function home(){
  showPreview(false)
  frame.removeAttribute('src')
 }
-$('url').oninput=e=>e.target.setCustomValidity('')
+// Measure inside the unscaled form. Leave room for the submit button even in landscape.
+const urlField=$('url')
+function fitURL(){
+ if($('startArea').hidden)return
+ const box=urlField.parentElement
+ const previous=urlField.scrollTop
+ box.style.height=''
+ urlField.style.height='21px'
+ if(!urlField.value)return
+ const minimum=box.offsetHeight
+ const available=$('startArea').clientHeight-$('form').offsetHeight+minimum-2
+ const height=Math.min(168,urlField.scrollHeight,Math.max(21,available-10))
+ if(height>21)box.style.height=Math.max(minimum,height+10)+'px'
+ urlField.style.height=height+'px'
+ urlField.scrollTop=urlField.selectionEnd===urlField.value.length?urlField.scrollHeight:previous
+}
+new ResizeObserver(fitURL).observe($('startArea'))
+urlField.oninput=()=>{
+ urlField.setCustomValidity('')
+ if(/[\r\n]/.test(urlField.value))urlField.value=urlField.value.replace(/[\r\n]/g,'')
+ fitURL()
+}
+urlField.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.isComposing){
+  e.preventDefault()
+  $('form').requestSubmit()
+ }
+}
+urlField.onbeforeinput=e=>{
+ if(e.inputType==='insertLineBreak'){
+  e.preventDefault()
+  $('form').requestSubmit()
+ }
+}
 $('form').onsubmit=e=>{
  e.preventDefault()
  const field=$('url'),raw=field.value.trim()

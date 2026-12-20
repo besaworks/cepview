@@ -4,7 +4,7 @@
 **APK seç** ile kendi GitHub deponu ve Tailscale ağını kullanarak Android uygulamalarını test edebilirsin. [GitHub Actions ile telefondan canlı APK testi](APK.md)
 
 
-GitHub Pages adresini gir, telefonu veya tableti ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
+Uzun adresler yazarken otomatik olarak alt satıra geçer. GitHub Pages adresini gir, telefonu veya tableti ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
 Üstteki **Tam ekran** düğmesi seçili cihazı ekran oranını koruyarak büyütür. Sağ üstteki küçültme düğmesiyle çıkabilirsin.
 
 
