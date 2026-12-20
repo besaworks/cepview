@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id)
+let apkActive=false
 const paths={
+apk:'M12 2v12m-5-5 5 5 5-5M3 14v7h18v-7',
 back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',
 expand:'M9 3H3v6m0-6 6 6m6-6h6v6m0-6-6 6M3 15v6h6m-6 0 6-6m6 6h6v-6m0 6-6-6',
 shrink:'M3 9h6V3m0 6L3 3m12 0v6h6m-6 0 6-6M3 15h6v6m0-6-6 6m12 0v-6h6m-6 0 6 6',
@@ -101,7 +103,7 @@ function render(){
  // SE bezels surround the 375 × 667 display.
  const bodyWidth=w+(se?(rotated?174:38):0)
  const bodyHeight=h+(se?(rotated?38:174):0)
- $('layouts').hidden=android
+ $('layouts').hidden=android||apkActive
  const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
  const s=Math.max(.1,scale)
  $('badge').className=safari?'safari':''
@@ -113,7 +115,7 @@ function render(){
  Object.assign(phone.style,{
   width:bodyWidth+'px',height:bodyHeight+'px',transform:'scale('+s+')',
   borderRadius:m.tablet?'22px':se?'52px':notch?'47px':android?'32px':'53px',
-  paddingInline:rotated&&!se&&!m.tablet?(android?'24px':'48px'):'0'
+  paddingInline:!apkActive&&rotated&&!se&&!m.tablet?(android?'24px':'48px'):'0'
  })
  $('status').hidden=rotated&&!m.tablet
  $('status').style.height=m.top+'px'
@@ -140,7 +142,7 @@ function render(){
   height:screen.clientHeight*s+'px',
   transform:'scale('+1/s+')'
  })
- document.querySelector('footer').textContent=`Ekran ${w} × ${h}  ·  Site ${screen.clientWidth} × ${screen.clientHeight} px  ·  %${Math.round(s*100)}`
+ document.querySelector('footer').textContent=`Ekran ${w} × ${h}  ·  ${apkActive?'Android':'Site'} ${screen.clientWidth} × ${screen.clientHeight} px  ·  %${Math.round(s*100)}`
  phone.style.left=(stage.clientWidth-bodyWidth*s)/2+'px'
  phone.style.top=(stage.clientHeight-bodyHeight*s)/2+'px'
 }
@@ -211,7 +213,7 @@ function showPreview(visible){
  document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)
 }
 window.addEventListener('popstate',event=>{
- if(previewId)showPreview(event.state?.preview===previewId)
+ if(!apkActive&&previewId)showPreview(event.state?.preview===previewId)
 })
 function home(){
  previewId=''
@@ -251,4 +253,4 @@ $('help').onclick=()=>document.querySelector('dialog').showModal()
 $('closeHelp').onclick=()=>document.querySelector('dialog').close()
 home()
 choose()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>console.warn("Çevrimdışı mod kullanılamıyor."))

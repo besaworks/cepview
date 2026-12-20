@@ -1,6 +1,8 @@
 # CepView
 
 [Uygulamayı aç](https://besaworks.github.io/cepview/)
+**APK seç** ile Android uygulamalarını da test edebilirsin. [Telefondan canlı test, Windows ve özel sunucu kurulumu](APK.md)
+
 
 GitHub Pages adresini gir, telefonu veya tableti ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
 Üstteki **Tam ekran** düğmesi seçili cihazı ekran oranını koruyarak büyütür. Sağ üstteki küçültme düğmesiyle çıkabilirsin.
