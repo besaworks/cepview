@@ -72,6 +72,8 @@ func TestEmulator(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err = d.install(ctx, apk); err != nil {
+		out, _ := d.adb(ctx, "shell", "pm", "list", "packages", "-3")
+		t.Logf("Packages %s", out)
 		t.Fatal(err)
 	}
 	waitForColor := func(green bool) {
@@ -86,11 +88,22 @@ func TestEmulator(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			r, g, _, _ := img.At(187, 333).RGBA()
+			r, g, _, _ := img.At(img.Bounds().Dx()/2, img.Bounds().Dy()/2).RGBA()
+			if i == 0 || i == 19 {
+				t.Logf("Screen %v middle R/G %d/%d", img.Bounds(), r, g)
+			}
 			if (green && g > r+25000) || (!green && r > g+25000) {
 				return
 			}
 		}
+		out, _ := d.adb(ctx, "shell", "dumpsys", "window", "windows")
+		for _, line := range strings.Split(string(out), "\n") {
+			if strings.Contains(line, "Focus") {
+				t.Log(line)
+			}
+		}
+		errors, _ := d.adb(ctx, "logcat", "-d", "-t", "15", "AndroidRuntime:E", "*:S")
+		t.Log(string(errors))
 		t.Fatal("Expected test screen not seen")
 	}
 	waitForColor(false)

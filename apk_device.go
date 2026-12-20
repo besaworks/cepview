@@ -21,11 +21,11 @@ const serial = "emulator-5582"
 const avd = "CepView35"
 
 type device struct {
-	sdk, pkg  string
-	proc      *exec.Cmd
-	done      chan struct{}
-	w, h      int
-	landscape bool
+	sdk, pkg, activity string
+	proc               *exec.Cmd
+	done               chan struct{}
+	w, h               int
+	landscape          bool
 }
 type action struct {
 	Op                           string
@@ -188,7 +188,8 @@ func (d *device) install(ctx context.Context, r io.Reader) error {
 		return errors.New("APK doğrulanamadı. Tek başına kurulabilen bir Android APK dosyası seç.")
 	}
 	m := packageName.FindSubmatch(meta)
-	if m == nil || !launchable.Match(meta) {
+	entry := launchable.FindSubmatch(meta)
+	if m == nil || entry == nil {
 		return errors.New("Başlatılabilir Android uygulaması bulunamadı.")
 	}
 	out, err := d.adb(ctx, "install", "-r", tmp.Name())
@@ -199,20 +200,34 @@ func (d *device) install(ctx context.Context, r io.Reader) error {
 		return errors.New("APK kurulamadı. İmzayı ve x86_64 uyumunu kontrol et.")
 	}
 	d.pkg = string(m[1])
+	d.activity = string(entry[1])
 	return d.launch(ctx)
 }
 func (d *device) launch(ctx context.Context) error {
 	if d.pkg == "" {
 		return errors.New("Önce APK seç.")
 	}
-	out, err := d.adb(ctx, "shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", d.pkg)
-	if err != nil {
-		return err
+	// A fresh boot can briefly report completion before the user is unlocked.
+	var last error
+	component := d.pkg + "/" + strings.ReplaceAll(d.activity, "$", "\\$")
+	for attempt := 0; attempt < 4; attempt++ {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if attempt > 0 {
+			time.Sleep(1500 * time.Millisecond)
+		}
+		d.adb(ctx, "shell", "wm", "dismiss-keyguard")
+		out, err := d.adb(ctx, "shell", "am", "start", "-W", "-n", component)
+		if err == nil && !bytes.Contains(out, []byte("Error")) {
+			return nil
+		}
+		last = err
+		if err == nil {
+			last = errors.New(strings.TrimSpace(string(out)))
+		}
 	}
-	if bytes.Contains(out, []byte("Error:")) {
-		return errors.New("Uygulama başlatılamadı.")
-	}
-	return nil
+	return fmt.Errorf("Uygulama açılamadı. %w", last)
 }
 func (d *device) frame(ctx context.Context) ([]byte, error) {
 	if !d.ready() {
