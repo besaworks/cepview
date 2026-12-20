@@ -31,6 +31,7 @@ for(const n of [17,16,15]){
  add(iphone,'iPhone '+n,...base)
  add(iphone,'iPhone '+n+' Pro',...(n===15?base:[402,874,62]))
  add(iphone,'iPhone '+n+' Pro Max',...(n===15?[430,932,59]:[440,956,62]))
+ if(n===16||n===17)add(iphone,'iPhone '+n+'e',390,844,47)
 }
 add(iphone,'iPhone 16 Plus',430,932,59)
 add(iphone,'iPhone 14',390,844,47)
