@@ -98,7 +98,7 @@ document.addEventListener('fullscreenchange',()=>{
 function render(){
  const m=models[device.value],android=browser.value==='Chrome',safari=browser.value==='Safari',se=m.top===20
  const w=rotated?m.h:m.w,h=rotated?m.w:m.h
- const notch=m.top===47
+ const notch=m.top===47,cover=coversScreen(),side=rotated&&!se&&!m.tablet
  // SE bezels surround the 375 × 667 display.
  const bodyWidth=w+(se?(rotated?174:38):0)
  const bodyHeight=h+(se?(rotated?38:174):0)
@@ -111,10 +111,12 @@ function render(){
  phone.classList.toggle('notch',notch)
  phone.classList.toggle('tablet',m.tablet)
  phone.classList.toggle('landscape',rotated)
+ phone.classList.toggle('island',!se&&!notch&&!m.tablet)
+ phone.classList.toggle('cover',cover)
  Object.assign(phone.style,{
   width:bodyWidth+'px',height:bodyHeight+'px',transform:'scale('+s+')',
   borderRadius:m.tablet?'22px':se?'52px':notch?'47px':android?'32px':'53px',
-  paddingInline:rotated&&!se&&!m.tablet?(android?'24px':'48px'):'0'
+  paddingInline:side&&!cover?(android?'24px':'48px'):'0'
  })
  $('status').hidden=rotated&&!m.tablet
  $('status').style.height=m.top+'px'
@@ -132,7 +134,10 @@ function render(){
  $('bar').style.height=rotated&&!m.tablet?'34px':'46px'
  $('gesture').style.order=3
  $('gesture').hidden=se
- $('gesture').style.height=m.tablet?'20px':android?'22px':rotated?'18px':'34px'
+ const gesture=m.tablet?20:android?22:rotated?18:34
+ $('gesture').style.height=gesture+'px'
+ // The bars keep clear of the camera where the site runs underneath it.
+ $('address').style.paddingInline=side&&cover?m.top+'px':''
  document.querySelector('[data-action=full]').classList.toggle('active',full)
  const screen=$('screen')
  // Give the form the displayed size, while the iframe keeps the model's CSS viewport.
@@ -144,7 +149,93 @@ function render(){
  document.querySelector('footer').textContent=`Ekran ${w} × ${h}  ·  Site ${screen.clientWidth} × ${screen.clientHeight} px  ·  %${Math.round(s*100)}`
  phone.style.left=(stage.clientWidth-bodyWidth*s)/2+'px'
  phone.style.top=(stage.clientHeight-bodyHeight*s)/2+'px'
+ if(cover)setInsets({
+  top:0,
+  left:side?m.top:0,
+  // An iPhone keeps both sides clear, Android only the side of the camera.
+  right:side&&!android?m.top:0,
+  bottom:full&&!se?gesture:0
+ })
 }
+
+// A site that asks for viewport-fit=cover runs underneath the camera and the
+// home indicator, and reads their size from env(safe-area-inset-*). A frame
+// gets no such values, so its styles are pointed at variables set from here.
+// Only same-origin previews can be read and changed.
+function siteDocument(){
+ if(frame.hidden)return null
+ try{return frame.contentDocument}catch{return null}
+}
+function coversScreen(){
+ const metas=siteDocument()?.querySelectorAll('meta[name=viewport]')
+ return !!metas?.length&&/viewport-fit\s*=\s*cover/i.test(metas[metas.length-1].content)
+}
+function setInsets(insets){
+ const root=siteDocument().documentElement
+ let changed=false
+ for(const [side,size] of Object.entries(insets)){
+  const name='--cepview-inset-'+side,value=size+'px'
+  if(root.style.getPropertyValue(name)===value)continue
+  root.style.setProperty(name,value)
+  changed=true
+ }
+ if(changed)announceInsets()
+}
+// Flutter measures the insets again only when the page is resized.
+function announceInsets(){
+ const view=frame.contentWindow
+ view.dispatchEvent(new view.Event('resize'))
+ view.visualViewport?.dispatchEvent(new view.Event('resize'))
+}
+function redirectStyle(style){
+ const css=style?.cssText
+ if(!css?.includes('safe-area-inset-'))return false
+ style.cssText=css.replace(/env\(\s*safe-area-inset-(top|right|bottom|left)\s*(?:,\s*[^(),]*)?\)/g,'var(--cepview-inset-$1,0px)')
+ return style.cssText!==css
+}
+function redirectRules(owner){
+ let rules,changed=false
+ try{rules=owner.cssRules}catch{return false}
+ for(const rule of rules||[]){
+  if(redirectStyle(rule.style))changed=true
+  if(redirectRules(rule))changed=true
+ }
+ return changed
+}
+function redirectInsets(){
+ const doc=siteDocument()
+ if(!doc?.documentElement||!site||new URL(site).origin!==location.origin)return
+ const redirect=node=>{
+  if(node.nodeType!==1)return false
+  let changed=false
+  for(const element of [node,...node.querySelectorAll('[style],style,link[rel=stylesheet]')]){
+   if(redirectStyle(element.style))changed=true
+   if(element.sheet){if(redirectRules(element.sheet))changed=true}
+   else if(element.localName==='link')element.addEventListener('load',()=>{
+    if(element.sheet&&redirectRules(element.sheet))announceInsets()
+   },{once:true})
+  }
+  return changed
+ }
+ const observer=new frame.contentWindow.MutationObserver(records=>{
+  let changed=false,meta=false
+  for(const record of records){
+   if(record.type==='attributes'){
+    if(redirectStyle(record.target.style))changed=true
+   }else for(const node of record.addedNodes){
+    if(redirect(node))changed=true
+    if(node.localName==='meta')meta=true
+   }
+  }
+  if(meta)render()
+  if(changed)announceInsets()
+ })
+ observer.observe(doc,{subtree:true,childList:true,attributes:true,attributeFilter:['style']})
+ const changed=redirect(doc.documentElement)
+ render()
+ if(changed)announceInsets()
+}
+frame.addEventListener('load',redirectInsets)
 device.onchange=choose
 browser.onchange=()=>{iosChoice=browser.value;full=false;render()}
 for(const button of $('layouts').children){
@@ -210,6 +301,7 @@ function showPreview(visible){
  $('host').textContent=visible?new URL(site).host+new URL(site).pathname:'CepView'
  document.querySelectorAll('[data-action=back]').forEach(b=>b.disabled=atForm)
  document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)
+ render()
 }
 window.addEventListener('popstate',event=>{
  if(previewId)showPreview(event.state?.preview===previewId)
@@ -283,6 +375,6 @@ document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{
 })
 $('help').onclick=()=>document.querySelector('dialog').showModal()
 $('closeHelp').onclick=()=>document.querySelector('dialog').close()
-home()
 choose()
+home()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')

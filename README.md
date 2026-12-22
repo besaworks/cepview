@@ -22,7 +22,9 @@ Cihaz listesinde 29 telefon ve 6 tablet bulunur. iPhone 16e ve 17e için 390 × 
 - Android ve Windows’ta Chrome veya Edge menüsünden yükle.
 - Yerelde çalıştırmak için proje klasöründe `python3 -m http.server 8080` çalıştır ve http://localhost:8080 adresini aç.
 
-35 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı, CSS safe-area değişkenleri ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
+35 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
+
+`viewport-fit=cover` kullanan ve CepView ile aynı adreste (origin) duran siteler çentiğin ve ana ekran çizgisinin altına kadar uzanır; `env(safe-area-inset-*)` değerleri seçili cihaza göre verilir. Başka adresteki siteler çentiğin yanında kalan alanda gösterilir ve bu değerleri alamaz.
 
 Bağımlılık ve derleme gerekmez. GitHub Pages kaynağı main dalının kök dizinidir. Arayüz dosyaları değiştiğinde sw.js içindeki önbellek sürümünü güncelle.
 

@@ -1,0 +1,6 @@
+cache/
+20*/
+.graphify_python
+.graphify_build_state.json
+.graphify_partition_cache.json
+.graphify_labels.pending.json

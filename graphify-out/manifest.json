@@ -1,0 +1,50 @@
+{
+  "app.js": {
+    "mtime": 1797970167.9304504,
+    "seen": 1797970218.4101136,
+    "ast_hash": "71093bbee024d52b1e7641ec0c33e3a3",
+    "semantic_hash": ""
+  },
+  "style.css": {
+    "mtime": 1797970167.930881,
+    "seen": 1797970218.4101214,
+    "ast_hash": "26a97cd39346fb83c0a205a859a266e5",
+    "semantic_hash": ""
+  },
+  "sw.js": {
+    "mtime": 1797970167.9392114,
+    "seen": 1797970218.4101248,
+    "ast_hash": "9ca03636ff819c3a89a8e66c8f84d32d",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797970167.9395494,
+    "seen": 1797970218.4101267,
+    "ast_hash": "5e8fd6d9df997c4df98397d733bb7677",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1797970167.9388697,
+    "seen": 1797970218.410128,
+    "ast_hash": "a755b7d2236cf6aa3aded3a16c312e5f",
+    "semantic_hash": ""
+  },
+  "180.png": {
+    "mtime": 1797970101.6833801,
+    "seen": 1797970218.4101295,
+    "ast_hash": "04e97133bd4096c4bf050da209dd095d",
+    "semantic_hash": ""
+  },
+  "192.png": {
+    "mtime": 1797970101.6833801,
+    "seen": 1797970218.4101315,
+    "ast_hash": "edbe151abad083fd753ede91455f9e3c",
+    "semantic_hash": ""
+  },
+  "512.png": {
+    "mtime": 1797970101.6833801,
+    "seen": 1797970218.410133,
+    "ast_hash": "2c70c96ebb45a15ac51f20bd5b63a5e2",
+    "semantic_hash": ""
+  }
+}
