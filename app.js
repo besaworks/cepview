@@ -77,7 +77,7 @@ models.forEach((m,i)=>{
  }
  device.lastElementChild.append(new Option(m.name,i))
 })
-let rotated=false,full=false,site=''
+let rotated=false,full=false,site='',prepared
 const positions={'Safari':'bottom','iOS Chrome':'top'}
 const browsers={ios:['Safari','iOS Chrome'],android:['Chrome']}
 // The second list holds the browsers of a phone or tablet and the sizes of a desktop.
@@ -134,9 +134,10 @@ function render(){
  const bodyHeight=h+(se?(rotated?38:174):0)
  $('layouts').hidden=!m.apple
  $('views').hidden=!desktop
- for(const button of $('views').children)button.setAttribute('aria-pressed',String(button.dataset.view===(full?'full':system)))
+ for(const button of $('views').children)button.setAttribute('aria-pressed',String(!full&&button.dataset.view===system))
  const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
  const s=Math.max(.01,scale)
+ limitPixels(s)
  $('badge').className=safari?'safari':''
  phone.className=(android?'android ':desktop?(mac?'desktop macos ':'desktop windows '):'')+(full?'full':'')
  phone.classList.toggle('se',se)
@@ -190,6 +191,17 @@ function render(){
  })
 }
 
+// A desktop drawn small on a phone would still paint at the phone's full pixel
+// density, and iOS reloads a page that runs out of memory. Same-origin sites get
+// twice the pixels that are shown, which leaves room to zoom in.
+let pixelRatio=devicePixelRatio
+function limitPixels(scale){
+ const ratio=Math.min(devicePixelRatio,Math.ceil(devicePixelRatio*scale*8)/4)
+ if(ratio===pixelRatio)return
+ pixelRatio=ratio
+ if(prepared&&prepared===siteDocument())announceSize()
+}
+
 // A site that asks for viewport-fit=cover runs underneath the camera and the
 // home indicator, and reads their size from env(safe-area-inset-*). A frame
 // gets no such values, so its styles are pointed at variables set from here.
@@ -211,10 +223,10 @@ function setInsets(insets){
   root.style.setProperty(name,value)
   changed=true
  }
- if(changed)announceInsets()
+ if(changed)announceSize()
 }
-// Flutter measures the insets again only when the page is resized.
-function announceInsets(){
+// Flutter measures the insets and the pixel ratio again only when the page is resized.
+function announceSize(){
  const view=frame.contentWindow
  view.dispatchEvent(new view.Event('resize'))
  view.visualViewport?.dispatchEvent(new view.Event('resize'))
@@ -244,7 +256,7 @@ function redirectInsets(){
    if(redirectStyle(element.style))changed=true
    if(element.sheet){if(redirectRules(element.sheet))changed=true}
    else if(element.localName==='link')element.addEventListener('load',()=>{
-    if(element.sheet&&redirectRules(element.sheet))announceInsets()
+    if(element.sheet&&redirectRules(element.sheet))announceSize()
    },{once:true})
   }
   return changed
@@ -260,12 +272,12 @@ function redirectInsets(){
    }
   }
   if(meta)render()
-  if(changed)announceInsets()
+  if(changed)announceSize()
  })
  observer.observe(doc,{subtree:true,childList:true,attributes:true,attributeFilter:['style']})
  const changed=redirect(doc.documentElement)
  render()
- if(changed)announceInsets()
+ if(changed)announceSize()
 }
 device.onchange=choose
 browser.onchange=()=>{
@@ -282,8 +294,8 @@ for(const button of $('layouts').children){
 }
 for(const button of $('views').children){
  button.onclick=()=>{
-  full=button.dataset.view==='full'
-  if(!full)system=button.dataset.view
+  system=button.dataset.view
+  full=false
   render()
  }
 }
@@ -334,11 +346,14 @@ function stabilizeSETaps(){
 
 // A bsy_canvas_web page stops its own loading, so the frame may get no load
 // event for it. Look for a new document as well.
-let prepared
 function prepareSite(){
  const doc=siteDocument()
  if(!doc||doc===prepared||doc.readyState!=='complete')return
  prepared=doc
+ if(site&&new URL(site).origin===location.origin){
+  Object.defineProperty(frame.contentWindow,'devicePixelRatio',{configurable:true,get:()=>pixelRatio})
+  announceSize()
+ }
  redirectInsets()
  stabilizeSETaps()
 }

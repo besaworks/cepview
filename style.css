@@ -138,9 +138,7 @@ footer{font-size:11px;height:30px;gap:4px}
 .segments button::before{content:'';width:10px;height:17px;border:1.5px solid;border-radius:4px;background:linear-gradient(currentColor,currentColor) center bottom 2px/7px 4px no-repeat}
 #layouts [data-position=top]::before{background-position:center top 2px}
 #layouts [data-position=compact]::before{background-size:5px 2px}
-#views button::before{width:18px;height:12px;border-radius:3px;background-size:14px 2px}
-#views [data-view=full]::before{background:none}
-#views :is([data-view=windows],[data-view=macos])::before{border-top-width:4px}
+#views button::before{width:18px;height:12px;border-top-width:4px;border-radius:3px;background-size:14px 2px}
 @media(max-width:350px){.segments button{min-width:52px;padding:0 6px}}
 
 .tools{display:flex;gap:8px}
