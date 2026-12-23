@@ -2,12 +2,12 @@
 
 [Uygulamayı aç](https://besaworks.github.io/cepview/)
 
-Uzun adresler yazarken otomatik olarak alt satıra geçer. GitHub Pages adresini gir, telefonu veya tableti ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
+Uzun adresler yazarken otomatik olarak alt satıra geçer. GitHub Pages adresini gir, telefonu, tableti veya masaüstünü ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
 Üstteki **Tam ekran** düğmesi seçili cihazı ekran oranını koruyarak büyütür. Sağ üstteki küçültme düğmesiyle çıkabilirsin.
 
 Safari’yi seçtikten sonra tarayıcı menüsünün altındaki düğmelerden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir. iOS Chrome adres çubuğunu da Üst veya Alt konuma taşıyabilirsin.
 
-Cihaz listesinde 29 telefon ve 6 tablet bulunur. iPhone 16e ve 17e için 390 × 844 çentikli ekran kullanılır. Tablet profillerinin dikey ekran ölçüleri aşağıdadır. Yatayda genişlik ve yükseklik yer değiştirir.
+Cihaz listesinde 29 telefon, 6 tablet ve 2 masaüstü ekranı (üçer boyutla) bulunur. iPhone 16e ve 17e için 390 × 844 çentikli ekran kullanılır. Tablet profillerinin dikey ekran ölçüleri aşağıdadır. Yatayda genişlik ve yükseklik yer değiştirir.
 
 | Tablet | CSS piksel |
 | --- | --- |
@@ -18,11 +18,19 @@ Cihaz listesinde 29 telefon ve 6 tablet bulunur. iPhone 16e ve 17e için 390 × 
 | Pixel Tablet | 800 × 1280 |
 | Galaxy Tab S10+ | 876 × 1400 |
 
+| Ekran boyutu | Desktop 16:9 | Desktop 16:10 |
+| --- | --- | --- |
+| 1080p / 1200p | 1920 × 1080 | 1920 × 1200 |
+| 2K | 2560 × 1440 | 2560 × 1600 |
+| 4K | 3840 × 2160 | 3840 × 2400 |
+
+Listeden **Desktop 16:9** veya **Desktop 16:10** seçilir, ekran boyutu yanındaki listeden belirlenir. Üstteki **Tam ekran** düğmesi yalnızca siteyi gösterir. **Windows** düğmesi Chrome çubuklarını ve görev çubuğunu, **macOS** düğmesi menü çubuğunu, Safari çubuğunu ve Dock’u ekler. Ölçüler %100 ekran ölçeği içindir.
+
 - iPhone’da Safari → Paylaş → Ana Ekrana Ekle.
 - Android ve Windows’ta Chrome veya Edge menüsünden yükle.
 - Yerelde çalıştırmak için proje klasöründe `python3 -m http.server 8080` çalıştır ve http://localhost:8080 adresini aç.
 
-35 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
+37 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı ve ekran yoğunluğu değişmez. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
 
 `viewport-fit=cover` kullanan ve CepView ile aynı adreste (origin) duran siteler çentiğin ve ana ekran çizgisinin altına kadar uzanır; `env(safe-area-inset-*)` değerleri seçili cihaza göre verilir. Başka adresteki siteler çentiğin yanında kalan alanda gösterilir ve bu değerleri alamaz.
 

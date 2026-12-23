@@ -12,7 +12,18 @@ reload:'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
 edit:'M4 16 17 3l4 4-13 13-5 1zM14 6l4 4',
 external:'M14 3h7v7M21 3 10 14M10 5H4v15h15v-6',
 rotate:'M7 12l7-7 8 8-7 7zM3 10a8 8 0 0 1 6-7M3 5v5h5',
-full:'M3 3h18v18H3zM3 8h18M3 16h18'}
+full:'M3 3h18v18H3zM3 8h18M3 16h18',
+globe:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
+close:'M6 6l12 12M18 6 6 18',
+plus:'M12 5v14M5 12h14',
+minimize:'M5 12h14',
+maximize:'M6 6h12v12H6z',
+search:'M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M16 16l5 5',
+folder:'M3 6h7l2 3h9v10H3z',
+mail:'M3 6h18v12H3zM3 7l9 7 9-7',
+photo:'M3 5h18v14H3zM3 17l6-6 4 4 3-3 5 5',
+music:'M9 18V5l11-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+compass:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M16 8l-3 5-5 3 3-5z'}
 const actions={home:'Adresi değiştir',reload:'Yenile',rotate:'Döndür',full:'Tarayıcı çubuklarını aç veya kapat',external:'İlk adresi yeni sekmede aç'}
 for(const [key,name] of Object.entries(actions)){
  document.querySelector('aside').insertAdjacentHTML('beforeend',`<button title="${name}" aria-label="${name}" data-action="${key}"><i data-i="${key}"></i></button>`)
@@ -53,6 +64,10 @@ add(ipad,'iPad Pro 13″',1032,1376)
 add(androidTablet,'Galaxy Tab A9',600,1005)
 add(androidTablet,'Pixel Tablet',800,1280)
 add(androidTablet,'Galaxy Tab S10+',876,1400)
+models.push(
+ {group:'Desktop',desktop:true,tablet:false,name:'Desktop 16:9',top:0,sizes:{'1080p':[1920,1080],'2K':[2560,1440],'4K':[3840,2160]}},
+ {group:'Desktop',desktop:true,tablet:false,name:'Desktop 16:10',top:0,sizes:{'1200p':[1920,1200],'2K':[2560,1600],'4K':[3840,2400]}}
+)
 const device=$('device'),browser=$('browser'),stage=$('stage'),phone=$('phone'),frame=document.querySelector('iframe')
 models.forEach((m,i)=>{
  if(device.lastElementChild?.label!==m.group){
@@ -62,12 +77,25 @@ models.forEach((m,i)=>{
  }
  device.lastElementChild.append(new Option(m.name,i))
 })
-let rotated=false,full=false,site='',iosChoice='Safari'
+let rotated=false,full=false,site=''
 const positions={'Safari':'bottom','iOS Chrome':'top'}
+const browsers={ios:['Safari','iOS Chrome'],android:['Chrome']}
+// The second list holds the browsers of a phone or tablet and the sizes of a desktop.
+const lastChoice={}
+let system='windows'
+function choiceKey(){
+ const m=models[device.value]
+ return m.desktop?m.name:m.apple?'ios':'android'
+}
 function choose(){
- const ios=models[device.value].apple
- browser.replaceChildren(...(ios?['Safari','iOS Chrome']:['Chrome']).map(v=>new Option(v,v)))
- if(ios)browser.value=iosChoice
+ const key=choiceKey(),{desktop,sizes}=models[device.value]
+ const names=desktop?Object.keys(sizes):browsers[key]
+ browser.replaceChildren(...names.map(v=>new Option(v,v)))
+ browser.value=lastChoice[key]||names[0]
+ browser.ariaLabel=desktop?'Ekran boyutu':'Tarayıcı'
+ $('badge').hidden=!!desktop
+ if(desktop)rotated=false
+ document.querySelector('[data-action=rotate]').hidden=!!desktop
  render()
 }
 let expanded=false
@@ -97,25 +125,29 @@ document.addEventListener('fullscreenchange',()=>{
 })
 function render(){
  const m=models[device.value],android=browser.value==='Chrome',safari=browser.value==='Safari',se=m.top===20
- const w=rotated?m.h:m.w,h=rotated?m.w:m.h
+ const desktop=!!m.desktop,mac=desktop&&system==='macos'
+ const [width,height]=desktop?m.sizes[browser.value]:[m.w,m.h]
+ const w=rotated?height:width,h=rotated?width:height
  const notch=m.top===47,cover=coversScreen(),side=rotated&&!se&&!m.tablet
  // SE bezels surround the 375 × 667 display.
  const bodyWidth=w+(se?(rotated?174:38):0)
  const bodyHeight=h+(se?(rotated?38:174):0)
- $('layouts').hidden=android
+ $('layouts').hidden=!m.apple
+ $('views').hidden=!desktop
+ for(const button of $('views').children)button.setAttribute('aria-pressed',String(button.dataset.view===(full?'full':system)))
  const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
- const s=Math.max(.1,scale)
+ const s=Math.max(.01,scale)
  $('badge').className=safari?'safari':''
- phone.className=(android?'android ':'')+(full?'full':'')
+ phone.className=(android?'android ':desktop?(mac?'desktop macos ':'desktop windows '):'')+(full?'full':'')
  phone.classList.toggle('se',se)
  phone.classList.toggle('notch',notch)
  phone.classList.toggle('tablet',m.tablet)
  phone.classList.toggle('landscape',rotated)
- phone.classList.toggle('island',!se&&!notch&&!m.tablet)
+ phone.classList.toggle('island',!se&&!notch&&!m.tablet&&!desktop)
  phone.classList.toggle('cover',cover)
  Object.assign(phone.style,{
   width:bodyWidth+'px',height:bodyHeight+'px',transform:'scale('+s+')',
-  borderRadius:m.tablet?'22px':se?'52px':notch?'47px':android?'32px':'53px',
+  borderRadius:desktop?'4px':m.tablet?'22px':se?'52px':notch?'47px':android?'32px':'53px',
   paddingInline:side&&!cover?(android?'24px':'48px'):'0'
  })
  $('status').hidden=rotated&&!m.tablet
@@ -129,12 +161,12 @@ function render(){
  const compact=position==='compact'
  phone.classList.toggle('compact',compact)
  $('address').style.order=compact||position==='bottom'?'1':'0'
- $('address').style.height=android?'56px':'54px'
+ $('address').style.height=desktop?(mac?'52px':'46px'):android?'56px':'54px'
  $('bar').style.order=2
  $('bar').style.height=rotated&&!m.tablet?'34px':'46px'
  $('gesture').style.order=3
  $('gesture').hidden=se
- const gesture=m.tablet?20:android?22:rotated?18:34
+ const gesture=desktop?0:m.tablet?20:android?22:rotated?18:34
  $('gesture').style.height=gesture+'px'
  // The bars keep clear of the camera where the site runs underneath it.
  $('address').style.paddingInline=side&&cover?m.top+'px':''
@@ -237,11 +269,22 @@ function redirectInsets(){
 }
 frame.addEventListener('load',redirectInsets)
 device.onchange=choose
-browser.onchange=()=>{iosChoice=browser.value;full=false;render()}
+browser.onchange=()=>{
+ lastChoice[choiceKey()]=browser.value
+ if(!models[device.value].desktop)full=false
+ render()
+}
 for(const button of $('layouts').children){
  button.onclick=()=>{
   positions[browser.value]=button.dataset.position
   full=false
+  render()
+ }
+}
+for(const button of $('views').children){
+ button.onclick=()=>{
+  full=button.dataset.view==='full'
+  if(!full)system=button.dataset.view
   render()
  }
 }
@@ -299,6 +342,7 @@ function showPreview(visible){
  frame.hidden=atForm
  $('startArea').hidden=visible
  $('host').textContent=visible?new URL(site).host+new URL(site).pathname:'CepView'
+ $('tabTitle').textContent=visible?new URL(site).host:'CepView'
  document.querySelectorAll('[data-action=back]').forEach(b=>b.disabled=atForm)
  document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)
  render()
