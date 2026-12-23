@@ -267,7 +267,6 @@ function redirectInsets(){
  render()
  if(changed)announceInsets()
 }
-frame.addEventListener('load',redirectInsets)
 device.onchange=choose
 browser.onchange=()=>{
  lastChoice[choiceKey()]=browser.value
@@ -332,7 +331,19 @@ function stabilizeSETaps(){
  doc.addEventListener('pointerup',event=>{track(event);start=null},true)
  doc.addEventListener('pointercancel',()=>{start=null},true)
 }
-frame.addEventListener('load',stabilizeSETaps)
+
+// A bsy_canvas_web page stops its own loading, so the frame may get no load
+// event for it. Look for a new document as well.
+let prepared
+function prepareSite(){
+ const doc=siteDocument()
+ if(!doc||doc===prepared||doc.readyState!=='complete')return
+ prepared=doc
+ redirectInsets()
+ stabilizeSETaps()
+}
+frame.addEventListener('load',prepareSite)
+setInterval(prepareSite,250)
 
 // Frame navigations share session history with the top-level page.
 // A form entry bounds the preview even when the frame is cross-origin.
@@ -410,7 +421,7 @@ document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{
  case 'back':if(!atForm)history.back();return
  case 'forward':if(previewId)history.forward();return
  case 'home':home();$('url').select();return
- case 'reload':if(!frame.hidden)frame.src=site;return
+ case 'reload':if(!frame.hidden)frame.contentWindow.location.replace(site);return
  case 'external':if(!frame.hidden)window.open(site,'_blank','noopener,noreferrer');else $('url').focus();return
  case 'rotate':rotated=!rotated;break
  case 'full':full=!full;break
