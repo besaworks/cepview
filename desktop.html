@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>
+// Loads a site of this address into the preview as a desktop browser would.
+// Rewriting the document keeps the window, so the changes made to the window are
+// in place before the site's first script runs.
+(async()=>{
+ const target=new URL(new URLSearchParams(location.search).get('url'))
+ // Anything else would run with access to the data of this address.
+ if(target.origin!==location.origin)return
+ try{
+  const response=await fetch(target),url=new URL(response.url)
+  if(url.origin!==location.origin||!/html/.test(response.headers.get('content-type')))throw Error()
+  const html=await response.text()
+  url.hash=target.hash
+  history.replaceState(null,'',url)
+  document.open()
+  parent.desktopWindow(window)
+  document.write(html)
+  document.close()
+ }catch{
+  location.replace(target)
+ }
+})()
+</script>

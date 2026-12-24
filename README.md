@@ -26,11 +26,13 @@ Cihaz listesinde 29 telefon, 6 tablet ve 2 masaüstü ekranı (üçer boyutla) b
 
 Listeden **Desktop 16:9** veya **Desktop 16:10** seçilir, ekran boyutu yanındaki listeden belirlenir. **Windows** düğmesi Chrome çubuklarını ve görev çubuğunu, **macOS** düğmesi menü çubuğunu, Safari çubuğunu ve Dock’u ekler. Araç çubuğundaki çubuk düğmesi bunları gizler ve siteyi tam ekran gösterir. Ölçüler %100 ekran ölçeği içindir.
 
+Masaüstü seçiliyken CepView ile aynı adreste (origin) duran siteler bilgisayar tarayıcısında açılmış gibi davranır: Windows’ta Chrome, macOS’ta Safari görür; dokunmatik ekran ve hareket sensörü bulamaz. Tek parmak fare, iki parmak fare tekerleği olur; kaydırmayı tarayıcıya bırakan sayfalar tek parmakla da kayar. Telefon ile masaüstü veya Windows ile macOS arasında geçince site yeniden yüklenir. Başka adresteki siteler değiştirilemez, yalnızca ekran boyutu uygulanır.
+
 - iPhone’da Safari → Paylaş → Ana Ekrana Ekle.
 - Android ve Windows’ta Chrome veya Edge menüsünden yükle.
 - Yerelde çalıştırmak için proje klasöründe `python3 -m http.server 8080` çalıştır ve http://localhost:8080 adresini aç.
 
-37 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru, kullanıcı aracısı değişmez. Aynı adresteki sitelerde küçük gösterilen büyük ekranlar, telefonun hafızası dolmasın diye daha az pikselle çizilir. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
+37 cihaz profilindeki CSS ölçüleri ve araç çubukları yaklaşık değerlerdir. S26 FE bir tahmindir. Gerçek tarayıcı motoru değişmez; kullanıcı aracısı yalnızca aynı adresteki sitelerde ve masaüstü seçiliyken değişir. Aynı adresteki sitelerde küçük gösterilen büyük ekranlar, telefonun hafızası dolmasın diye daha az pikselle çizilir. iframe kısıtlamaları olan siteler çalışmayabilir. Yalnızca güvendiğin sayfaları aç. GitHub Pages altında aynı origin üzerinde çalışan projeler birbirlerinin verilerine erişebilir.
 
 `viewport-fit=cover` kullanan ve CepView ile aynı adreste (origin) duran siteler çentiğin ve ana ekran çizgisinin altına kadar uzanır; `env(safe-area-inset-*)` değerleri seçili cihaza göre verilir. Başka adresteki siteler çentiğin yanında kalan alanda gösterilir ve bu değerleri alamaz. [bsy_canvas_web](https://github.com/besaworks/bsy_canvas_web) kullanan siteler telefon, tablet ve masaüstü ekranlarında kendi ölçeğiyle açılır; aynı adreste duranlar bu değerleri de alır.
 

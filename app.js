@@ -83,6 +83,41 @@ const browsers={ios:['Safari','iOS Chrome'],android:['Chrome']}
 // The second list holds the browsers of a phone or tablet and the sizes of a desktop.
 const lastChoice={}
 let system='windows'
+// The computer the site takes itself to run on, or '' for this device's own browser.
+// Only same-origin previews can be changed.
+function computer(){
+ return models[device.value].desktop&&new URL(site).origin===location.origin?system:''
+}
+let openedOn
+function openSite(){
+ openedOn=computer()
+ frame.contentWindow.location.replace(openedOn?'desktop.html?url='+encodeURIComponent(site):site)
+}
+// A site looks at its browser while it loads, so another computer loads it again.
+function syncSite(){
+ if(!frame.hidden&&computer()!==openedOn)openSite()
+}
+// Called by desktop.html, and for the pages that the site itself goes on to.
+function desktopWindow(view){
+ actAsDesktop(view,openedOn==='macos',()=>{
+  const [width,height]=models[device.value].sizes[browser.value]
+  return {width,height,availHeight:height-$('menubar').offsetHeight-$('taskbar').offsetHeight}
+ })
+ view.addEventListener('pagehide',()=>{
+  const old=view.document
+  let tries=500
+  const follow=()=>{
+   const doc=siteDocument()
+   if(doc&&doc!==old){
+    if(openedOn&&!isLoader(doc))desktopWindow(view)
+   }else if(tries--)setTimeout(follow)
+  }
+  follow()
+ })
+}
+function isLoader(doc){
+ return doc.URL.startsWith(new URL('desktop.html?',location.href).href)
+}
 function choiceKey(){
  const m=models[device.value]
  return m.desktop?m.name:m.apple?'ios':'android'
@@ -97,6 +132,7 @@ function choose(){
  if(desktop)rotated=false
  document.querySelector('[data-action=rotate]').hidden=!!desktop
  render()
+ syncSite()
 }
 let expanded=false
 function setExpanded(value){
@@ -240,6 +276,10 @@ function redirectStyle(style){
 function redirectRules(owner){
  let rules,changed=false
  try{rules=owner.cssRules}catch{return false}
+ if(openedOn&&owner.media?.mediaText){
+  const query=desktopQuery(owner.media.mediaText)
+  if(query!==owner.media.mediaText)owner.media.mediaText=query
+ }
  for(const rule of rules||[]){
   if(redirectStyle(rule.style))changed=true
   if(redirectRules(rule))changed=true
@@ -297,6 +337,7 @@ for(const button of $('views').children){
   system=button.dataset.view
   full=false
   render()
+  syncSite()
  }
 }
 new ResizeObserver(render).observe(stage)
@@ -348,7 +389,7 @@ function stabilizeSETaps(){
 // event for it. Look for a new document as well.
 function prepareSite(){
  const doc=siteDocument()
- if(!doc||doc===prepared||doc.readyState!=='complete')return
+ if(!doc||doc===prepared||doc.readyState!=='complete'||isLoader(doc))return
  prepared=doc
  if(site&&new URL(site).origin===location.origin){
   Object.defineProperty(frame.contentWindow,'devicePixelRatio',{configurable:true,get:()=>pixelRatio})
@@ -372,6 +413,7 @@ function showPreview(visible){
  document.querySelectorAll('[data-action=back]').forEach(b=>b.disabled=atForm)
  document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)
  render()
+ if(visible)syncSite()
 }
 window.addEventListener('popstate',event=>{
  if(previewId)showPreview(event.state?.preview===previewId)
@@ -424,8 +466,8 @@ $('form').onsubmit=e=>{
   site=url.href
   previewId=String(Date.now())
   history.pushState({preview:previewId},'')
+  openedOn=undefined
   showPreview(true)
-  frame.contentWindow.location.replace(site)
  }catch{
   field.setCustomValidity('Geçerli bir adres gir. Örneğin kullanici.github.io/proje/')
   field.reportValidity()
@@ -436,7 +478,7 @@ document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{
  case 'back':if(!atForm)history.back();return
  case 'forward':if(previewId)history.forward();return
  case 'home':home();$('url').select();return
- case 'reload':if(!frame.hidden)frame.contentWindow.location.replace(site);return
+ case 'reload':if(!frame.hidden)openSite();return
  case 'external':if(!frame.hidden)window.open(site,'_blank','noopener,noreferrer');else $('url').focus();return
  case 'rotate':rotated=!rotated;break
  case 'full':full=!full;break
