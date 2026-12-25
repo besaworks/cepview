@@ -206,6 +206,75 @@ body.expanded{padding:0;background:#111116}
 .macos #taskbar>i svg{width:30px;height:30px}
 dialog{overflow:auto;overscroll-behavior:contain}
 
+/* iPhone: the bars of Safari and Chrome in iOS 26, dark as the system can show them */
+.iosbars :is(#address,#bar){display:none}
+.iosbars #gesture{position:absolute;inset:auto 0 0;z-index:3;background:none;pointer-events:none}
+.darkpage #gesture:after{background:white}
+.iosbars:not(:has(.ios-safari.bottom)) #gesture{visibility:hidden}
+.iosbars #status{position:relative;z-index:3;padding:4px 9% 0}
+.iosbars.se #status{padding:0}
+#ios{position:absolute;inset:0;z-index:2;color:white;pointer-events:none}
+#ios>*{position:absolute;pointer-events:auto}
+#phone #ios button{color:inherit;flex:none}
+#phone #ios .key{display:flex;flex:none;align-items:center;justify-content:center;width:42px;height:40px}
+.pill{display:flex;align-items:center;overflow:hidden;border-radius:30px;background:black}
+#phone #ios .site{display:block;flex:1;width:0;height:100%;overflow:hidden;text-overflow:ellipsis;font:18.5px -apple-system,Inter,Arial,sans-serif}
+.keys{display:flex;align-items:center;justify-content:space-between}
+.glass{background:#7878788a;box-shadow:inset 0 0 0 1px #ffffff26;border-radius:25px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+
+.ios-safari .pill{padding:0 4px}
+.ios-safari .panel{inset:auto 14px 15px;height:129px;padding:16px;border-radius:44px;background:#5a5a5ac2;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.panel .pill{height:50px}
+.panel .keys{height:56px}
+.ios-safari.top>.pill{top:var(--camera);left:16px;right:16px;height:44px;background:#202020}
+.ios-safari.top>.keys{inset:auto 27px 29px;height:47px;padding:0 10px}
+.floating{display:flex;gap:7px;inset:auto 34px 34px;height:50px}
+.floating .pill{flex:1;min-width:0;background:#232323}
+.floating .glass{display:flex;align-items:center;justify-content:center;flex:none;width:50px}
+.small.ios-safari.top>.pill{top:24px}
+.small.top>.keys{bottom:12px}
+#phone #ios .floating .pill :is(.key,[data-action=reload]){width:30px}
+.small .floating{bottom:12px}
+
+.ios-safari .header{inset:0 0 auto;height:110px;padding:10px 72px 0;background:#3c3c3cbe}
+.small .header{padding-inline:16px}
+.header .row{display:flex;align-items:center;gap:11px;height:44px}
+.header .pill{width:41.5%;height:44px;margin:0 auto;background:#040404}
+.round{display:flex;flex:none;border-radius:23px;padding:2px 1px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff40}
+.round.group{margin-left:0;padding-inline:3px}
+.strip{display:flex;height:36px;margin:10px -10px 0;border-radius:18px;background:#ffffff2b;font:17px -apple-system,Inter,Arial,sans-serif}
+.small .strip{margin-inline:0}
+.strip span:not(.key){flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+.strip span+span:not(.current){box-shadow:-1px 0 #0000001a}
+.strip .current{margin:2px;padding-right:12px;gap:8px;border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff40}
+#phone #ios .strip .key{width:18px;height:18px;margin-left:9px;border-radius:50%;background:white;color:#666}
+.strip .title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-weight:normal}
+
+.iosbars:has(.ios-chrome) #status{background:#363839}
+.ios-chrome .line{display:flex;align-items:center;gap:7px;height:62px;padding:0 9px;background:#363839}
+.ios-chrome .pill{flex:1;min-width:0;height:46px;background:#5f6467}
+.ios-chrome .rail{display:flex;justify-content:space-between;background:linear-gradient(#1a1b1f,#2a2d32)}
+.ios-chrome:not(.turned) .line{left:0;right:0}
+.ios-chrome.top:not(.turned) .line{top:var(--camera);height:53px;padding-bottom:7px}
+.ios-chrome.bottom:not(.turned) .line{bottom:68px;border-radius:0 0 26px 26px}
+.ios-chrome:not(.turned) .rail{inset:auto 0 0;height:68px;padding:2px 24px 0;z-index:-1}
+.ios-chrome.bottom:not(.turned) .rail{height:94px;padding-top:28px}
+.small.ios-chrome.bottom:not(.turned) .line{bottom:46px}
+.small.ios-chrome.top:not(.turned) .rail{height:46px}
+.small.ios-chrome.bottom:not(.turned) .rail{height:72px}
+.ios-chrome.turned .line{left:0;right:68px;padding:0 9px 0 max(16px,calc(var(--camera) + 8px))}
+.ios-chrome.turned.top .line{top:0;border-radius:0 26px 0 0}
+.ios-chrome.turned.bottom .line{bottom:0;border-radius:0 0 26px 0}
+.iosbars:has(.ios-chrome.turned.top) #screen{border-radius:0 0 26px 0}
+.iosbars:has(.ios-chrome.turned.bottom) #screen{border-radius:0 26px 0 0}
+.ios-chrome.turned .pill{flex:none;width:53.5%;height:43px;margin:0 auto}
+.ios-chrome.turned .rail{inset:0 0 0 auto;width:68px;flex-direction:column;align-items:center;padding:27px 0;background:linear-gradient(90deg,#0f110e,#1c1c1c)}
+.small.turned .line{right:56px}
+.small.ios-chrome.turned .rail{width:56px;padding-block:14px}
+#phone #ios .plus{width:36px;height:36px;margin:2px 3px;border-radius:50%;background:#101115}
+.count{display:grid;place-items:center;width:22px;height:22px;border:2.2px solid;border-radius:6px;font:700 11px Arial}
+.iosbars:has(.ios-chrome.top:not(.turned)) #screen{border-radius:0 0 26px 26px}
+
 /* Use the space actually visible after the device has been fitted. */
 @container (max-height:480px) or (max-width:320px){
  form>svg{max-width:190px}

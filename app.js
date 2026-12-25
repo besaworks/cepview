@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id)
-const paths={
+const paths={...iosPaths,
 back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',
 expand:'M9 3H3v6m0-6 6 6m6-6h6v6m0-6-6 6M3 15v6h6m-6 0 6-6m6 6h6v-6m0 6-6-6',
 shrink:'M3 9h6V3m0 6L3 3m12 0v6h6m-6 0 6-6M3 15h6v6m0-6-6 6m12 0v-6h6m-6 0 6 6',
@@ -28,7 +28,10 @@ const actions={home:'Adresi değiştir',reload:'Yenile',rotate:'Döndür',full:'
 for(const [key,name] of Object.entries(actions)){
  document.querySelector('aside').insertAdjacentHTML('beforeend',`<button title="${name}" aria-label="${name}" data-action="${key}"><i data-i="${key}"></i></button>`)
 }
-document.querySelectorAll('i').forEach(i=>i.innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i.dataset.i]}"/></svg>`)
+function iconMarkup(name,size=20){
+ return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
+}
+document.querySelectorAll('i').forEach(i=>i.innerHTML=iconMarkup(i.dataset.i))
 const models=[]
 const iphone={group:'iPhone',apple:true}
 const androidPhone={group:'Android telefonlar'}
@@ -168,7 +171,9 @@ function render(){
  // SE bezels surround the 375 × 667 display.
  const bodyWidth=w+(se?(rotated?174:38):0)
  const bodyHeight=h+(se?(rotated?38:174):0)
- $('layouts').hidden=!m.apple
+ const phoneBars=m.apple&&!m.tablet
+ // Safari has a single layout on a phone that is turned.
+ $('layouts').hidden=!m.apple||phoneBars&&safari&&rotated
  $('views').hidden=!desktop
  for(const button of $('views').children)button.setAttribute('aria-pressed',String(!full&&button.dataset.view===system))
  const scale=expanded?Math.min(stage.clientWidth/bodyWidth,stage.clientHeight/bodyHeight):Math.min((stage.clientWidth-44)/bodyWidth,(stage.clientHeight-52)/bodyHeight,1)
@@ -185,7 +190,7 @@ function render(){
  Object.assign(phone.style,{
   width:bodyWidth+'px',height:bodyHeight+'px',transform:'scale('+s+')',
   borderRadius:desktop?'4px':m.tablet?'22px':se?'52px':notch?'47px':android?'32px':'53px',
-  paddingInline:side&&!cover?(android?'24px':'48px'):'0'
+  paddingInline:side&&!cover&&(android||full)?(android?'24px':'48px'):'0'
  })
  $('status').hidden=rotated&&!m.tablet
  $('status').style.height=m.top+'px'
@@ -196,6 +201,8 @@ function render(){
   button.setAttribute('aria-pressed',String(!full&&position===button.dataset.position))
  }
  const compact=position==='compact'
+ const area=phoneBars&&!full?iosSite(browser.value,position,rotated,m.top,se):null
+ renderIosBars(area&&{position,landscape:rotated,camera:m.top,se},side&&!cover?m.top:0,area)
  phone.classList.toggle('compact',compact)
  $('address').style.order=compact||position==='bottom'?'1':'0'
  $('address').style.height=desktop?(mac?'52px':'46px'):android?'56px':'54px'
@@ -222,9 +229,52 @@ function render(){
   top:0,
   left:side?m.top:0,
   // An iPhone keeps both sides clear, Android only the side of the camera.
-  right:side&&!android?m.top:0,
-  bottom:full&&!se?gesture:0
+  // Chrome's buttons stand on the other side of a turned iPhone.
+  right:side&&!android&&!(area&&!safari)?m.top:0,
+  bottom:!se&&(full||area&&safari&&rotated)?gesture:0
  })
+}
+
+// Fills the bars of an iPhone, or takes them away for any other screen.
+let iosKey=''
+function renderIosBars(layout,side,area){
+ const ios=$('ios'),safari=browser.value==='Safari'
+ ios.hidden=!layout
+ phone.classList.toggle('iosbars',!!layout)
+ const key=layout?JSON.stringify([browser.value,layout]):''
+ if(key!==iosKey){
+  iosKey=key
+  ios.className=layout?(safari?'ios-safari ':'ios-chrome ')+(layout.landscape?'turned '+layout.position:layout.position)+(layout.se?' small':''):''
+  ios.style.setProperty('--camera',(layout?.camera||0)+'px')
+  ios.innerHTML=layout?iosBars(browser.value,layout.position,layout.landscape):''
+  updateSiteName()
+ }
+ // The page's own colour goes on behind the bars.
+ pageColour=siteColour()
+ // Chrome's dark buttons show behind the round corners of the page.
+ phone.style.background=!layout?'':safari?pageColour:layout.landscape?`linear-gradient(90deg,${pageColour} 50%,#0f110e 50%)`:'#1a1b1f'
+ phone.classList.toggle('darkpage',!!layout&&isDark(pageColour))
+ $('status').style.color=layout&&(!safari||isDark(pageColour))?'white':''
+ Object.assign($('screen').style,layout
+  ?{position:'absolute',top:area.top+'px',right:area.right+(safari?side:0)+'px',bottom:area.bottom+'px',left:area.left+side+'px'}
+  :{position:'',top:'',right:'',bottom:'',left:''})
+}
+let pageColour='white'
+function siteColour(){
+ const doc=siteDocument()
+ if(!doc?.body||!site||new URL(site).origin!==location.origin)return 'white'
+ for(const element of [doc.body,doc.documentElement]){
+  const colour=doc.defaultView.getComputedStyle(element).backgroundColor
+  if(!/^rgba\(.*, 0\)$/.test(colour))return colour
+ }
+ return doc.querySelector('meta[name=theme-color]')?.content||'white'
+}
+function isDark(colour){
+ const context=document.createElement('canvas').getContext('2d')
+ context.fillStyle=colour
+ context.fillRect(0,0,1,1)
+ const [red,green,blue]=context.getImageData(0,0,1,1).data
+ return red*.3+green*.6+blue*.1<128
 }
 
 // A desktop drawn small on a phone would still paint at the phone's full pixel
@@ -399,7 +449,11 @@ function prepareSite(){
  stabilizeSETaps()
 }
 frame.addEventListener('load',prepareSite)
-setInterval(prepareSite,250)
+setInterval(()=>{
+ prepareSite()
+ // Flutter sets the colour of its page after the page has loaded.
+ if(!$('ios').hidden&&siteColour()!==pageColour)render()
+},250)
 
 // Frame navigations share session history with the top-level page.
 // A form entry bounds the preview even when the frame is cross-origin.
@@ -410,10 +464,21 @@ function showPreview(visible){
  $('startArea').hidden=visible
  $('host').textContent=visible?new URL(site).host+new URL(site).pathname:'CepView'
  $('tabTitle').textContent=visible?new URL(site).host:'CepView'
- document.querySelectorAll('[data-action=back]').forEach(b=>b.disabled=atForm)
- document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)
+ updateSiteName()
  render()
  if(visible)syncSite()
+}
+function updateSiteName(){
+ const name=atForm?'CepView':new URL(site).host
+ document.querySelectorAll('#ios :is(.site,.title)').forEach(element=>{
+  element.textContent=name
+  element.style.fontSize=''
+  // Long names get smaller before they are cut off.
+  const fits=element.clientWidth/element.scrollWidth
+  if(fits<1)element.style.fontSize=Math.max(12,Math.floor(18*fits))+'px'
+ })
+ document.querySelectorAll('[data-action=back]').forEach(b=>b.disabled=atForm)
+ document.querySelectorAll('[data-action=forward]').forEach(b=>b.disabled=!previewId)
 }
 window.addEventListener('popstate',event=>{
  if(previewId)showPreview(event.state?.preview===previewId)
@@ -473,7 +538,9 @@ $('form').onsubmit=e=>{
   field.reportValidity()
  }
 }
-document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{
+document.addEventListener('click',event=>{
+ const btn=event.target.closest('[data-action]')
+ if(!btn)return
  switch(btn.dataset.action){
  case 'back':if(!atForm)history.back();return
  case 'forward':if(previewId)history.forward();return

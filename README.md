@@ -5,7 +5,7 @@
 Uzun adresler yazarken otomatik olarak alt satıra geçer. GitHub Pages adresini gir, telefonu, tableti veya masaüstünü ve tarayıcıyı seç. Cihaz ekrana otomatik sığar. Cihazı döndürebilir ve tarayıcı çubuklarını gizleyebilirsin.
 Üstteki **Tam ekran** düğmesi seçili cihazı ekran oranını koruyarak büyütür. Sağ üstteki küçültme düğmesiyle çıkabilirsin.
 
-Safari’yi seçtikten sonra tarayıcı menüsünün altındaki düğmelerden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir. iOS Chrome adres çubuğunu da Üst veya Alt konuma taşıyabilirsin.
+Safari’yi seçtikten sonra tarayıcı menüsünün altındaki düğmelerden Sıkıştırılmış, Alt veya Üst görünümünü seç. Sıkıştırılmış görünümde alttaki iki araç satırı birleşir. iOS Chrome adres çubuğunu da Üst veya Alt konuma taşıyabilirsin. iPhone’larda çubuklar iOS 26’nın koyu görünümüne göre çizilir; yatay Safari’nin tek görünümü vardır, yatay Chrome’un düğmeleri sağda durur.
 
 Cihaz listesinde 29 telefon, 6 tablet ve 2 masaüstü ekranı (üçer boyutla) bulunur. iPhone 16e ve 17e için 390 × 844 çentikli ekran kullanılır. Tablet profillerinin dikey ekran ölçüleri aşağıdadır. Yatayda genişlik ve yükseklik yer değiştirir.
 
