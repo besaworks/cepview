@@ -323,12 +323,18 @@ dialog{overflow:auto;overscroll-behavior:contain}
 #keys button[data-key=Enter],#keys button[aria-pressed=true],#keys button:active{background:#6042dd;color:white}
 #keyNotice:not(:empty){position:absolute;inset:0;display:grid;place-items:center;background:#f6f6fcf5;text-align:center}
 @media(orientation:portrait){
- #keyboard{height:min(51vw,37dvh,420px);width:min(100%,820px)}
- #keys{flex-direction:column;gap:10px}
- #keys .numbers{display:grid;grid-template-columns:repeat(10,1fr);width:auto}
- #keys .numbers>div{display:contents}
- #keys .numbers button[data-key=Enter]{grid-column:span 2}
- #keys button{height:49px;font-size:23px}
+ #keyboard{height:min(63vw,40dvh,510px);width:min(100%,820px)}
+ #keys{display:grid;grid-template-columns:3fr 4fr;gap:12px 18px}
+ #keys .letters{grid-column:1/-1}
+ #keys button{height:47px;font-size:23px}
+ #keys .navigation>div,#keys .numbers>div{display:contents}
+ #keys .navigation{grid-template-columns:repeat(3,1fr)}
+ #keys .navigation [data-key=ArrowUp]{grid-column:2}
+ #keys .navigation [data-key=ArrowLeft]{grid-column:1}
+ #keys .navigation [data-key^=Arrow]{font-size:26px}
+ #keys .numbers{grid-template-columns:repeat(4,1fr);width:auto}
+ #keys .numbers :is([data-key="+"],[data-key=Enter]){grid-row:span 2;height:auto}
+ #keys .numbers [data-key="0"]{grid-column:span 2}
 }
 .expanded aside:has([data-action=keyboard]:not([hidden])){
  display:flex;right:max(52px,env(safe-area-inset-right) + 46px);top:max(6px,env(safe-area-inset-top));bottom:auto;

@@ -52,17 +52,26 @@ function createKeyboard(toggle){
   }
   keys.append(block)
  }
- group('letters',[
-  ['Escape',...'"1234567890*-','Backspace'],
-  ['Tab',...'qwertyuıopğü',','],
-  ['CapsLock',...'asdfghjklşi','Enter'],
-  ['Shift',...'<zxcvbnmöç.','Shift'],
-  ['Control','Alt',' ','AltGraph','ArrowLeft','ArrowUp','ArrowDown','ArrowRight']
- ])
- group('numbers',[['Delete','/','*','-'],[...'789+'],[...'456','Home'],[...'123','End'],['0',',','Enter']])
+ const arrows=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight']
+ function build(){
+  keys.replaceChildren()
+  group('letters',[
+   ['Escape',...'"1234567890*-','Backspace'],
+   ['Tab',...'qwertyuıopğü',','],
+   ['CapsLock',...'asdfghjklşi','Enter'],
+   ['Shift',...'<zxcvbnmöç.','Shift'],
+   ['Control','Alt',' ','AltGraph',...(portrait.matches?[]:arrows)]
+  ])
+  if(portrait.matches){
+   group('navigation',[['Home','End','Delete'],['/','*','-'],['ArrowUp'],['ArrowLeft','ArrowDown','ArrowRight']])
+   group('numbers',[[...'789+'],[...'456'],[...'123','Enter'],['0',',']])
+  }else group('numbers',[['Delete','/','*','-'],[...'789+'],[...'456','Home'],[...'123','End'],['0',',','Enter']])
+  paint()
+  layout()
+ }
  function value(b){
   const k=b.dataset.key
-  if(k.length!==1||b.closest('.numbers'))return k
+  if(k.length!==1||!b.closest('.letters'))return k
   if(mods.has('AltGraph'))return alt[k]||k
   const shift=mods.has('Shift')
   if(shift&&shifted[k])return shifted[k]
@@ -75,15 +84,13 @@ function createKeyboard(toggle){
    if(special.includes(k))b.setAttribute('aria-pressed',mods.has(k))
   }
  }
- const pad=keys.querySelector('.numbers')
- const compactOrder=['1','2','3','4','5','6','7','8','9','0','Home','End','Delete','/','*','-','+',',','Enter']
  function layout(){
-  for(const b of pad.querySelectorAll('button'))b.style.order=portrait.matches?compactOrder.indexOf(b.dataset.key):''
   keys.dataset.rcFit=portrait.matches?'810':'1100'
   rcFit(keys)
  }
  new ResizeObserver(layout).observe(panel)
- portrait.addEventListener('change',layout)
+ portrait.addEventListener('change',build)
+ build()
  function update(){
   notice.textContent=!frame.hidden&&!siteDocument()?'Farklı kaynaktaki siteye tuş gönderilemiyor.':''
  }
