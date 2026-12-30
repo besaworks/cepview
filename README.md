@@ -26,6 +26,8 @@ Cihaz listesinde 29 telefon, 6 tablet ve 2 masaüstü ekranı (üçer boyutla) b
 
 Listeden **Desktop 16:9** veya **Desktop 16:10** seçilir, ekran boyutu yanındaki listeden belirlenir. **Windows** düğmesi Chrome çubuklarını ve görev çubuğunu, **macOS** düğmesi menü çubuğunu, Safari çubuğunu ve Dock’u ekler. Araç çubuğundaki çubuk düğmesi bunları gizler ve siteyi tam ekran gösterir. Ölçüler %100 ekran ölçeği içindir.
 
+Masaüstü araç çubuğundaki klavye düğmesi Türkçe Q klavyeyi açar ve kapatır. Adres alanına veya aynı kaynaktaki bir sitenin metin alanına dokunup yazabilirsiniz. Sayısal tuşlar yatay ekranda sağda, dikey ekranda altta görünür. Klavye [bsy_canvas_web](https://github.com/besaworks/bsy_canvas_web) içindeki `data-rc-fit` işleviyle ölçeklenir.
+
 Masaüstü seçiliyken CepView ile aynı adreste (origin) duran siteler bilgisayar tarayıcısında açılmış gibi davranır: Windows’ta Chrome, macOS’ta Safari görür; dokunmatik ekran ve hareket sensörü bulamaz. Tek parmak fare, iki parmak fare tekerleği olur; kaydırmayı tarayıcıya bırakan sayfalar tek parmakla da kayar. Telefon ile masaüstü veya Windows ile macOS arasında geçince site yeniden yüklenir. Başka adresteki siteler değiştirilemez, yalnızca ekran boyutu uygulanır.
 
 - iPhone’da Safari → Paylaş → Ana Ekrana Ekle.

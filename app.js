@@ -12,6 +12,7 @@ reload:'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
 edit:'M4 16 17 3l4 4-13 13-5 1zM14 6l4 4',
 external:'M14 3h7v7M21 3 10 14M10 5H4v15h15v-6',
 rotate:'M7 12l7-7 8 8-7 7zM3 10a8 8 0 0 1 6-7M3 5v5h5',
+keyboard:'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
 full:'M3 3h18v18H3zM3 8h18M3 16h18',
 globe:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
 close:'M6 6l12 12M18 6 6 18',
@@ -24,7 +25,7 @@ mail:'M3 6h18v12H3zM3 7l9 7 9-7',
 photo:'M3 5h18v14H3zM3 17l6-6 4 4 3-3 5 5',
 music:'M9 18V5l11-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
 compass:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M16 8l-3 5-5 3 3-5z'}
-const actions={home:'Adresi değiştir',reload:'Yenile',rotate:'Döndür',full:'Tarayıcı çubuklarını aç veya kapat',external:'İlk adresi yeni sekmede aç'}
+const actions={home:'Adresi değiştir',reload:'Yenile',rotate:'Döndür',full:'Tarayıcı çubuklarını aç veya kapat',keyboard:'Türkçe Q klavye',external:'İlk adresi yeni sekmede aç'}
 for(const [key,name] of Object.entries(actions)){
  document.querySelector('aside').insertAdjacentHTML('beforeend',`<button title="${name}" aria-label="${name}" data-action="${key}"><i data-i="${key}"></i></button>`)
 }
@@ -32,6 +33,7 @@ function iconMarkup(name,size=20){
  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
 }
 document.querySelectorAll('i').forEach(i=>i.innerHTML=iconMarkup(i.dataset.i))
+const keyboard=createKeyboard(document.querySelector('[data-action=keyboard]'))
 const models=[]
 const iphone={group:'iPhone',apple:true}
 const androidPhone={group:'Android telefonlar'}
@@ -134,6 +136,7 @@ function choose(){
  $('badge').hidden=!!desktop
  if(desktop)rotated=false
  document.querySelector('[data-action=rotate]').hidden=!!desktop
+ keyboard.enable(!!desktop)
  render()
  syncSite()
 }
@@ -449,6 +452,7 @@ function prepareSite(){
  stabilizeSETaps()
 }
 frame.addEventListener('load',prepareSite)
+frame.addEventListener('load',()=>keyboard.update())
 setInterval(()=>{
  prepareSite()
  // Flutter sets the colour of its page after the page has loaded.
@@ -461,6 +465,7 @@ let previewId='',atForm=true
 function showPreview(visible){
  atForm=!visible
  frame.hidden=atForm
+ keyboard.update()
  $('startArea').hidden=visible
  $('host').textContent=visible?new URL(site).host+new URL(site).pathname:'CepView'
  $('tabTitle').textContent=visible?new URL(site).host:'CepView'
@@ -547,6 +552,7 @@ document.addEventListener('click',event=>{
  case 'home':home();$('url').select();return
  case 'reload':if(!frame.hidden)openSite();return
  case 'external':if(!frame.hidden)window.open(site,'_blank','noopener,noreferrer');else $('url').focus();return
+ case 'keyboard':keyboard.toggle();return
  case 'rotate':rotated=!rotated;break
  case 'full':full=!full;break
  }
