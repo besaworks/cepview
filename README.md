@@ -41,3 +41,9 @@ Masaüstü seçiliyken CepView ile aynı adreste (origin) duran siteler bilgisay
 Bağımlılık ve derleme gerekmez. GitHub Pages kaynağı main dalının kök dizinidir. Arayüz dosyaları değiştiğinde sw.js içindeki önbellek sürümünü güncelle.
 
 Küçültülmüş iPhone SE (2022) önizlemesinde aynı kökenden açılan Flutter Web uygulamaları için dokunma toleransı uygulanır. Parmağın ilk temastan itibaren hareketi ana ekranda 14 CSS pikselin altında kaldığında dokunma ilk noktada tamamlanır. Bu mesafeyi geçen sürüklemeler normal şekilde iletilir.
+
+## Markalar ve bağımsızlık
+
+CepView bağımsız bir cihaz ve tarayıcı önizleme aracıdır. Tüm marka, ürün ve model adları ilgili hak sahiplerine aittir.
+
+CepView, adı geçen markalarla bağlantılı değildir ve bu markalar tarafından desteklenmemektedir. Görünümler simülasyon amaçlıdır.

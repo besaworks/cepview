@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const paths={...iosPaths,
+info:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 7v.2M11 11h1v6m-1 0h2',
 back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',
 expand:'M9 3H3v6m0-6 6 6m6-6h6v6m0-6-6 6M3 15v6h6m-6 0 6-6m6 6h6v-6m0 6-6-6',
 shrink:'M3 9h6V3m0 6L3 3m12 0v6h6m-6 0 6-6M3 15h6v6m0-6-6 6m12 0v-6h6m-6 0 6 6',
@@ -558,8 +559,10 @@ document.addEventListener('click',event=>{
  }
  render()
 })
-$('help').onclick=()=>document.querySelector('dialog').showModal()
-$('closeHelp').onclick=()=>document.querySelector('dialog').close()
+$('info').onclick=()=>$('about').showModal()
+$('closeAbout').onclick=()=>$('about').close()
+$('help').onclick=()=>$('installHelp').showModal()
+$('closeHelp').onclick=()=>$('installHelp').close()
 choose()
 home()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
