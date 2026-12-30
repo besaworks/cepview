@@ -8,17 +8,16 @@
 <link rel="icon" href="192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>CepView</title>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <header>
-<div class="brand"><strong><img src="192.png" width="36" alt="">CepView</strong>
-<button id="info" aria-label="CepView hakkında" title="CepView hakkında" aria-haspopup="dialog" aria-controls="about"><i data-i="info"></i></button></div>
+<strong><img src="192.png" width="36" alt="">CepView</strong>
 <nav>
 <label><i data-i="phone"></i><select id="device" aria-label="Cihaz"></select></label>
 <label><span id="badge"></span><select id="browser" aria-label="Tarayıcı"></select></label>
 </nav>
 <div class="tools">
 <button id="expand" title="Tam ekran" aria-label="Tam ekran"><i data-i="expand"></i>Tam ekran</button>
-<button id="help" aria-label="Uygulamayı kur" title="Uygulamayı kur"><i data-i="install"></i><span>Uygulamayı kur</span></button>
+<button id="help" aria-label="Bilgi ve kurulum" title="Bilgi ve kurulum" aria-haspopup="dialog" aria-controls="installHelp"><i data-i="info"></i><span>Bilgi ve kurulum</span></button>
 </div>
 </header>
 <div id="layouts" class="segments" role="group" aria-label="Adres çubuğu konumu">
@@ -69,20 +68,19 @@
 </main>
 <section id="keyboard" hidden aria-label="Türkçe Q klavye"><div id="keys" data-rc-fit="1100"></div><div id="keyNotice" role="status"></div></section>
 <footer></footer>
-<dialog id="about" aria-labelledby="aboutTitle">
-<h2 id="aboutTitle">CepView hakkında</h2>
-<p>CepView bağımsız bir cihaz ve tarayıcı önizleme aracıdır. Tüm marka, ürün ve model adları ilgili hak sahiplerine aittir.</p>
-<p>CepView, adı geçen markalarla bağlantılı değildir ve bu markalar tarafından desteklenmemektedir. Görünümler simülasyon amaçlıdır.</p>
-<button id="closeAbout" autofocus>Kapat</button>
-</dialog>
-<dialog id="installHelp"><button id="closeHelp">Kapat</button><h2>CepView</h2>
+<dialog id="installHelp" aria-labelledby="helpTitle"><button id="closeHelp">Kapat</button><h2 id="helpTitle">CepView</h2>
+<h3>Uygulamayı kur</h3>
 <p><b>iPhone</b><br>Safari’de uygulama adresini aç. Paylaş → Ana Ekrana Ekle → Ekle. Varsa “Web Uygulaması Olarak Aç” seçeneğini etkinleştir.</p>
 <p><b>Android ve Windows</b><br>Chrome veya Edge menüsünden uygulamayı yükle ya da ana ekrana ekle.</p>
 <p>Kurulum için HTTPS kullan. Çevrimdışı yalnızca uygulama arayüzü çalışır.</p>
 <p><b>Site görünmüyor mu?</b><br>Bazı siteler gömülmeyi engeller. Kendi sitende CSP frame-ancestors ve X-Frame-Options ayarlarını kontrol et. HTTPS içinde HTTP engellenebilir.</p>
-<p>Ölçüler yaklaşık CSS piksel değerleridir. Tarayıcı motoru, piksel yoğunluğu ve dokunmatik özellikler kullandığın cihaza bağlıdır. Masaüstü seçiliyken bu adresteki siteler bilgisayarda açılmış gibi davranır. Adres çubuğu ilk girilen adresi gösterir.</p></dialog>
-<script src="desktop.js?v=26"></script>
-<script src="iphone.js?v=26"></script>
-<script src="keyboard.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<p>Ölçüler yaklaşık CSS piksel değerleridir. Tarayıcı motoru, piksel yoğunluğu ve dokunmatik özellikler kullandığın cihaza bağlıdır. Masaüstü seçiliyken bu adresteki siteler bilgisayarda açılmış gibi davranır. Adres çubuğu ilk girilen adresi gösterir.</p>
+<h3>CepView hakkında</h3>
+<p>CepView bağımsız bir cihaz ve tarayıcı önizleme aracıdır. Tüm marka, ürün ve model adları ilgili hak sahiplerine aittir.</p>
+<p>CepView, adı geçen markalarla bağlantılı değildir ve bu markalar tarafından desteklenmemektedir. Görünümler simülasyon amaçlıdır.</p>
+</dialog>
+<script src="desktop.js?v=27"></script>
+<script src="iphone.js?v=27"></script>
+<script src="keyboard.js?v=27"></script>
+<script src="app.js?v=27"></script>
 </html>

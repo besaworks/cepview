@@ -1,11 +1,10 @@
 const $=id=>document.getElementById(id)
 const paths={...iosPaths,
-info:'M12 4v.2M9.5 10H12v10M9 20h6',
+info:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 7v.2M11 11h1v6m-1 0h2',
 back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',
 expand:'M9 3H3v6m0-6 6 6m6-6h6v6m0-6-6 6M3 15v6h6m-6 0 6-6m6 6h6v-6m0 6-6-6',
 shrink:'M3 9h6V3m0 6L3 3m12 0v6h6m-6 0 6-6M3 15h6v6m0-6-6 6m12 0v-6h6m-6 0 6 6',
 phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 19h2',
-install:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
 link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
 arrow:'M3 12h18m-7-7 7 7-7 7',
 home:'M3 10l9-8 9 8v11h-6v-7H9v7H3Z',
@@ -559,8 +558,6 @@ document.addEventListener('click',event=>{
  }
  render()
 })
-$('info').onclick=()=>$('about').showModal()
-$('closeAbout').onclick=()=>$('about').close()
 $('help').onclick=()=>$('installHelp').showModal()
 $('closeHelp').onclick=()=>$('installHelp').close()
 choose()
